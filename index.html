@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1B1528" />
   <title>NU Transit — Unified Northwestern Shuttle &amp; SafeRide</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -38,6 +41,7 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
+      height: 100dvh;
       width: 100vw;
       overflow: hidden;
       background: var(--bg-canvas);
@@ -65,28 +69,28 @@
       overflow: hidden;
     }
 
-    /* Phone-only mobile app layout (centered phone frame on desktop, full-bleed on phones) */
+    /* Phone-only mobile app layout (centered phone frame on desktop, edge-to-edge full-screen on phones) */
     .stage-phone {
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 10px;
       background: radial-gradient(circle at top, #EAE5F5 0%, #DFDAE8 100%);
     }
     .phone-bezel {
       display: flex;
       flex-direction: column-reverse;
       width: 100%;
-      max-width: 396px;
+      max-width: 430px;
       height: 100%;
-      max-height: 844px;
+      max-height: calc(100dvh - 66px);
       background: #FFFFFF;
-      border-radius: 36px;
+      border-radius: 32px;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(32, 18, 62, 0.22), 0 0 0 8px #1D1829;
+      box-shadow: 0 24px 60px rgba(32, 18, 62, 0.22), 0 0 0 7px #1D1829;
       position: relative;
     }
     .stage-phone .map-wrapper {
-      height: 43%;
+      height: 44%;
       min-height: 220px;
       width: 100%;
       position: relative;
@@ -105,9 +109,10 @@
       flex-direction: column;
       box-shadow: 0 -8px 24px rgba(24, 20, 36, 0.12);
       overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    @media (max-width: 460px) {
+    @media (max-width: 768px), (pointer: coarse) {
       .stage-phone {
         padding: 0;
         background: #FFFFFF;
@@ -115,6 +120,8 @@
       .phone-bezel {
         max-width: 100%;
         max-height: 100%;
+        width: 100%;
+        height: 100%;
         border-radius: 0;
         box-shadow: none;
       }
@@ -254,8 +261,13 @@
           <span class="hidden sm:inline text-xs text-purple-200/80 ml-1.5">Evanston Campus · Shuttles + SafeRide</span>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-move-me" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5" title="Click on the map to move your simulated GPS position">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/10 text-white" title="Simulation speed multiplier">
+          <i data-lucide="gauge" class="w-3.5 h-3.5 text-purple-200 shrink-0"></i>
+          <input id="sim-speed-slider" type="range" min="1" max="20" value="1" class="w-12 sm:w-16 accent-[#A78BFA] cursor-pointer h-1.5" />
+          <span id="sim-speed-label" class="text-[11px] font-bold w-6 text-right">1×</span>
+        </div>
+        <button id="btn-move-me" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5" title="Click on the map to move your simulated GPS position">
           <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline" id="move-me-label">Move Me</span>
         </button>
@@ -508,6 +520,18 @@
         { name: 'Devon K.', van: 'NU SafeRide Van #21', vehicle: 'White Chrysler Pacifica', plate: 'NU-612', rating: '4.9' }
       ];
 
+      // Official NU SafeRide Evanston Service Zone: Central St (N) to South Blvd/Oakton (S), Ashland/Green Bay Rd (W) to Lake Michigan (E)
+      const SAFERIDE_BOUNDS = {
+        north: 42.0662,
+        south: 42.0275,
+        west: -87.6948,
+        east: -87.6708
+      };
+      function isInSafeRideZone(lat, lng) {
+        return lat <= SAFERIDE_BOUNDS.north && lat >= SAFERIDE_BOUNDS.south &&
+               lng >= SAFERIDE_BOUNDS.west && lng <= SAFERIDE_BOUNDS.east;
+      }
+
       // =========================================================================
       // 2. APPLICATION STATE
       // =========================================================================
@@ -555,6 +579,9 @@
           status: 'idle', // idle | matching | enroute | arrived | in-trip | completed
           pickup: null,
           dropoff: null,
+          mapPickMode: null, // null | 'pickup' | 'dropoff'
+          pickupQuery: '',
+          dropoffQuery: '',
           when: 'now',
           laterTime: '11:00 PM',
           riders: 1,
@@ -565,14 +592,30 @@
           vanLatLng: [42.0596, -87.6765],
           routePath: [],
           progress: 0,
-          messages: []
+          messages: [],
+          tripPath: [],
+          rating: 5,
+          feedbackTags: ['Felt safe', 'Friendly driver'],
+          feedbackComment: ''
+        },
+        simSpeed: 1,
+        busRide: {
+          active: false,
+          completed: false,
+          vehicleId: null,
+          routeId: null,
+          routeName: '',
+          stopIds: [],
+          currentStopIdx: 0,
+          segmentProgress: 0,
+          alightStopId: null
         },
         vehicles: [
-          { id: 'ic-1', routeId: 'intercampus', busNum: '402', t: 0.14, speed: 0.0052 },
-          { id: 'ic-2', routeId: 'intercampus', busNum: '407', t: 0.62, speed: 0.0052 },
-          { id: 'lp-1', routeId: 'loop', busNum: '211', t: 0.25, speed: 0.0068 },
-          { id: 'lp-2', routeId: 'loop', busNum: '215', t: 0.74, speed: 0.0068 },
-          { id: 'cta-1', routeId: 'cta201', busNum: '201', t: 0.38, speed: 0.0046 }
+          { id: 'ic-1', routeId: 'intercampus', busNum: '402', t: 0.14, speed: 0.0024, delayMin: 2, delayStatus: 'delayed' },
+          { id: 'ic-2', routeId: 'intercampus', busNum: '407', t: 0.62, speed: 0.0024, delayMin: 0, delayStatus: 'ontime' },
+          { id: 'lp-1', routeId: 'loop', busNum: '211', t: 0.25, speed: 0.0028, delayMin: 0, delayStatus: 'ontime' },
+          { id: 'lp-2', routeId: 'loop', busNum: '215', t: 0.74, speed: 0.0028, delayMin: 1, delayStatus: 'recovering' },
+          { id: 'cta-1', routeId: 'cta201', busNum: '201', t: 0.38, speed: 0.0022, delayMin: 3, delayStatus: 'delayed' }
         ]
       };
 
@@ -711,13 +754,37 @@
       function walkMinutes(miles) {
         return Math.max(1, Math.round(miles * 20)); // ~3 mph
       }
-      function interpolatePath(path, t) {
-        const n = path.length - 1;
-        if (n <= 0) return path[0];
-        const clamped = ((t % 1) + 1) % 1;
-        const scaled = clamped * n;
-        const idx = Math.min(Math.floor(scaled), n - 1);
-        const frac = scaled - idx;
+      const _pathMetricsCache = new WeakMap();
+      function getPathMetrics(path) {
+        if (_pathMetricsCache.has(path)) return _pathMetricsCache.get(path);
+        const cum = [0];
+        let total = 0;
+        for (let i = 0; i < path.length - 1; i++) {
+          const d = haversineMiles(path[i][0], path[i][1], path[i + 1][0], path[i + 1][1]);
+          total += d;
+          cum.push(total);
+        }
+        const m = { cum, total: total || 1 };
+        _pathMetricsCache.set(path, m);
+        return m;
+      }
+      function interpolatePath(path, t, loop = true) {
+        if (!path || !path.length) return [42.0558, -87.6747];
+        if (path.length === 1) return path[0];
+        let clamped;
+        if (loop) {
+          clamped = ((t % 1) + 1) % 1;
+        } else {
+          if (t <= 0) return path[0];
+          if (t >= 1) return path[path.length - 1];
+          clamped = t;
+        }
+        const { cum, total } = getPathMetrics(path);
+        const target = clamped * total;
+        let idx = 0;
+        while (idx < cum.length - 2 && cum[idx + 1] < target) idx++;
+        const segLen = cum[idx + 1] - cum[idx];
+        const frac = segLen > 0 ? (target - cum[idx]) / segLen : 0;
         const p1 = path[idx];
         const p2 = path[idx + 1];
         return [
@@ -725,22 +792,55 @@
           p1[1] + (p2[1] - p1[1]) * frac
         ];
       }
+
+      // Fetch real Evanston street-by-street driving geometry via OSRM (with safe street-grid fallback west of Lake Michigan)
+      async function fetchRealDrivingPath(lat1, lng1, lat2, lng2) {
+        const safeFallback = () => {
+          const midLng = Math.min(-87.6756, (lng1 + lng2) / 2);
+          return [[lat1, lng1], [lat1, midLng], [lat2, midLng], [lat2, lng2]];
+        };
+        try {
+          const url = `https://router.project-osrm.org/route/v1/driving/${lng1},${lat1};${lng2},${lat2}?overview=full&geometries=geojson`;
+          const res = await fetch(url);
+          if (!res.ok) return safeFallback();
+          const data = await res.json();
+          const coords = data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
+          if (coords && coords.length >= 2) {
+            return coords.map(c => [c[1], c[0]]);
+          }
+        } catch (e) {}
+        return safeFallback();
+      }
       function getVehicleLatLng(v) {
         return interpolatePath(ROUTES[v.routeId].path, v.t);
       }
-      function getLiveEtaToStop(routeId, stopId) {
+      function getNearestVehicleForRoute(routeId, stopId) {
         const stop = getStopById(stopId);
-        if (!stop) return 5;
         const buses = state.vehicles.filter(v => v.routeId === routeId);
-        let bestMin = 15;
+        if (!stop || !buses.length) return { etaMin: 5, delayMin: 0, delayStatus: 'ontime', busNum: '402' };
+        let best = null;
         buses.forEach(v => {
           const pos = getVehicleLatLng(v);
           const dist = haversineMiles(pos[0], pos[1], stop.lat, stop.lng);
-          // Simulated live arrival in minutes (at least 1 min)
-          const min = Math.max(1, Math.round(dist * 7.5 + 1));
-          if (min < bestMin) bestMin = min;
+          const baseMin = Math.max(1, Math.round(dist * 7.5 + 1));
+          const totalMin = baseMin + (v.delayMin || 0);
+          if (!best || totalMin < best.etaMin) {
+            best = { etaMin: totalMin, delayMin: v.delayMin || 0, delayStatus: v.delayStatus || 'ontime', busNum: v.busNum };
+          }
         });
-        return bestMin;
+        return best;
+      }
+      function getLiveEtaToStop(routeId, stopId) {
+        return getNearestVehicleForRoute(routeId, stopId).etaMin;
+      }
+      function delayBadgeHtml(delayMin, delayStatus) {
+        if (!delayMin || delayMin <= 0) {
+          return '<span class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">On time</span>';
+        }
+        if (delayStatus === 'recovering') {
+          return `<span class="px-1.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold">+${delayMin} min · catching up</span>`;
+        }
+        return `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Delayed +${delayMin} min</span>`;
       }
       function getNextDeparturesForStop(stopId) {
         const stop = getStopById(stopId);
@@ -748,14 +848,17 @@
         const list = [];
         stop.lines.forEach(lineId => {
           const route = ROUTES[lineId];
-          const firstEta = getLiveEtaToStop(lineId, stopId);
+          const nearestV = getNearestVehicleForRoute(lineId, stopId);
+          const firstEta = nearestV.etaMin;
           list.push({
             routeId: lineId,
             routeName: route.name,
             shortName: route.shortName,
             color: route.color,
-            direction: route.directions[0].label,
+            direction: route.directions[0].shortLabel || route.directions[0].label,
             etaMin: firstEta,
+            delayMin: nearestV.delayMin,
+            delayStatus: nearestV.delayStatus,
             live: true
           });
           list.push({
@@ -824,13 +927,15 @@
               bestScore = totalMin;
               // Build ordered stop-by-stop polyline along this direction
               const transitPts = [];
+              const stopIds = [];
               let idx = i;
               for (let step = 0; step <= stopCount; step++) {
                 const st = dirStops[idx];
                 transitPts.push([st.lat, st.lng]);
+                stopIds.push(st.id);
                 idx = (idx + 1) % dirStops.length;
               }
-              bestPair = { route, dir, bStop, aStop, bMiles, aMiles, w1, w2, rideMin, waitMin, totalMin, stopCount, transitPts };
+              bestPair = { route, dir, bStop, aStop, bMiles, aMiles, w1, w2, rideMin, waitMin, totalMin, stopCount, transitPts, stopIds };
             }
           }
         }
@@ -873,10 +978,16 @@
           });
           if (!bestDirMatch) return;
           const m = bestDirMatch;
+          const nearestV = getNearestVehicleForRoute(lineId, m.bStop.id);
           options.push({
             id: 'route-' + lineId,
             type: lineId === 'cta201' ? 'cta' : 'shuttle',
             routeId: lineId,
+            boardStopId: m.bStop.id,
+            alightStopId: m.aStop.id,
+            stopIds: m.stopIds,
+            delayMin: nearestV.delayMin,
+            delayStatus: nearestV.delayStatus,
             title: `${route.name} (${m.dir.shortLabel})`,
             subtitle: `Board ${m.bStop.name} (${m.waitMin} min) → ${m.aStop.name} · ${m.stopCount} stop${m.stopCount > 1 ? 's' : ''}`,
             totalMin: m.totalMin,
@@ -1012,12 +1123,35 @@
           .addTo(map);
       }
 
+      function getTargetNavBusId() {
+        if (state.view !== 'directions') return null;
+        if (state.busRide.active && state.busRide.vehicleId) return state.busRide.vehicleId;
+        const opt = state.trip.options[state.trip.selectedOptionIdx];
+        if (!opt || opt.type === 'walk' || !opt.routeId || !opt.boardStopId) return null;
+        const bStop = getStopById(opt.boardStopId);
+        const buses = state.vehicles.filter(v => v.routeId === opt.routeId);
+        if (!bStop || !buses.length) return null;
+        let bestBus = buses[0];
+        let bestDist = Infinity;
+        buses.forEach(v => {
+          const pos = getVehicleLatLng(v);
+          const d = haversineMiles(pos[0], pos[1], bStop.lat, bStop.lng);
+          if (d < bestDist) { bestDist = d; bestBus = v; }
+        });
+        return bestBus.id;
+      }
+
       function renderLiveVehicles() {
         const visibleIds = new Set(getVisibleRouteIds());
+        const targetNavBusId = getTargetNavBusId();
         state.vehicles.forEach(v => {
           const r = ROUTES[v.routeId];
           const pos = getVehicleLatLng(v);
-          const shouldShow = visibleIds.has(v.routeId);
+          let shouldShow = visibleIds.has(v.routeId);
+          // In navigation mode (directions), show ONLY the single bus you're catching (or riding)
+          if (state.view === 'directions') {
+            shouldShow = (targetNavBusId !== null && v.id === targetNavBusId && !state.busRide.completed);
+          }
           if (shouldShow) {
             if (!vehicleMarkers[v.id]) {
               const icon = L.divIcon({
@@ -1080,7 +1214,9 @@
         routePill.textContent = opt.pillSummary;
         routePill.classList.remove('hidden');
 
-        map.fitBounds(boundsPts, { padding: [54, 54], maxZoom: 16 });
+        if (window._shouldRefitMap) {
+          map.fitBounds(boundsPts, { padding: [54, 54], maxZoom: 16 });
+        }
       }
 
       function renderSafeRideOnMap() {
@@ -1090,12 +1226,42 @@
         const pickup = state.safeRide.pickup || state.userLoc;
         const dropoff = state.safeRide.dropoff || PLACES[0];
 
-        // Dashed path from pickup to dropoff
-        L.polyline([[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]], {
+        // Show crystal-clear SafeRide Service Zone overlay (bright inside purple boundary, dimmed outside!)
+        if (state.view === 'saferide-form') {
+          const outer = [[42.15, -87.85], [42.15, -87.55], [41.95, -87.55], [41.95, -87.85]];
+          const innerHole = [
+            [SAFERIDE_BOUNDS.north, SAFERIDE_BOUNDS.west],
+            [SAFERIDE_BOUNDS.north, SAFERIDE_BOUNDS.east],
+            [SAFERIDE_BOUNDS.south, SAFERIDE_BOUNDS.east],
+            [SAFERIDE_BOUNDS.south, SAFERIDE_BOUNDS.west]
+          ];
+          // Dimmed mask outside the SafeRide zone so users clearly see where they CANNOT go
+          L.polygon([outer, innerHole], {
+            color: 'transparent',
+            fillColor: '#1B1528',
+            fillOpacity: 0.28,
+            interactive: false
+          }).addTo(safeRideLayer);
+          // Crisp purple dashed border around the allowed SafeRide zone
+          L.polygon(innerHole, {
+            color: '#4E2A84',
+            weight: 3,
+            dashArray: '7, 6',
+            fillColor: '#7C3AED',
+            fillOpacity: 0.06,
+            interactive: false
+          }).addTo(safeRideLayer);
+        }
+
+        // Draw actual street-level SafeRide route (approach path when enroute, trip path otherwise)
+        const displayPath = (state.view === 'saferide-active' && state.safeRide.status === 'enroute' && state.safeRide.routePath.length >= 2)
+          ? state.safeRide.routePath
+          : (state.safeRide.tripPath && state.safeRide.tripPath.length >= 2 ? state.safeRide.tripPath : makeGridWalkPath(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng));
+        L.polyline(displayPath, {
           color: '#4E2A84',
-          weight: 4,
-          dashArray: '8, 8',
-          opacity: 0.8
+          weight: 4.5,
+          dashArray: state.safeRide.status === 'in-trip' ? null : '8, 7',
+          opacity: 0.88
         }).addTo(safeRideLayer);
 
         // Pickup pin
@@ -1128,10 +1294,38 @@
             .addTo(safeRideLayer);
         }
 
-        map.fitBounds([[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]], { padding: [60, 60], maxZoom: 16 });
+        if (window._shouldRefitMap) {
+          map.fitBounds([[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]], { padding: [60, 60], maxZoom: 16 });
+        }
       }
 
       map.on('click', (e) => {
+        // SafeRide Map Pin Selection with clear zone validation
+        if (state.view === 'saferide-form' && state.safeRide.mapPickMode) {
+          const { lat, lng } = e.latlng;
+          if (!isInSafeRideZone(lat, lng)) {
+            showToast('Outside SafeRide zone! Tap inside the highlighted Evanston area.');
+            return;
+          }
+          const picked = makeAddressPlaceObj(
+            `Map Pin (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
+            lat,
+            lng,
+            'Selected inside Evanston SafeRide zone'
+          );
+          if (state.safeRide.mapPickMode === 'pickup') {
+            state.safeRide.pickup = picked;
+            state.safeRide.pickupQuery = '';
+            showToast('SafeRide pickup set on map');
+          } else {
+            state.safeRide.dropoff = picked;
+            state.safeRide.dropoffQuery = '';
+            showToast('SafeRide dropoff set on map');
+          }
+          state.safeRide.mapPickMode = null;
+          renderCurrentView(false);
+          return;
+        }
         if (!state.moveMeActive) return;
         state.userLoc = {
           id: 'current',
@@ -1167,13 +1361,17 @@
           state.history.push(state.view);
         }
         state.view = nextView;
-        renderCurrentView();
+        window._shouldRefitMap = true;
+        renderCurrentView(true);
+        window._shouldRefitMap = false;
       }
 
       function goBack() {
         const prev = state.history.pop() || 'home';
         state.view = prev;
-        renderCurrentView();
+        window._shouldRefitMap = true;
+        renderCurrentView(true);
+        window._shouldRefitMap = false;
       }
 
       function openStopDetail(stopId) {
@@ -1208,6 +1406,9 @@
         state.trip.options = computeTripOptions(startObj, placeObj);
         state.trip.selectedOptionIdx = 0;
         state.trip.activeStepIdx = 0;
+        state.busRide.active = false;
+        state.busRide.completed = false;
+        state.busRide.vehicleId = null;
         navigate('trip-options');
       }
 
@@ -1247,25 +1448,56 @@
         const pickup = state.safeRide.pickup || state.userLoc;
         const dropoff = state.safeRide.dropoff || PLACES[0];
         const driver = DRIVERS[Math.floor(Math.random() * DRIVERS.length)];
-        // Start van ~0.35 miles away
-        const vanStart = [pickup.lat + 0.0042, pickup.lng - 0.0038];
+        // Pick a real Evanston street staging point ~0.35-0.6 mi from pickup (never in Lake Michigan!)
+        const hubs = [
+          [42.0543, -87.6820], // Sherman & Foster
+          [42.0581, -87.6762], // Sheridan & Noyes
+          [42.0508, -87.6763], // Weber Arch / Sheridan & Chicago
+          [42.0566, -87.6880], // Ridge & Civic Center
+          [42.0522, -87.6852]  // Emerson & Maple
+        ];
+        let vanStart = hubs[0];
+        let bestHubDiff = Infinity;
+        hubs.forEach(h => {
+          const d = haversineMiles(h[0], h[1], pickup.lat, pickup.lng);
+          const diff = Math.abs(d - 0.45);
+          if (d >= 0.15 && diff < bestHubDiff) {
+            bestHubDiff = diff;
+            vanStart = h;
+          }
+        });
+
         state.safeRide.driver = driver;
         state.safeRide.status = 'matching';
         state.safeRide.etaMin = 4;
         state.safeRide.vanLatLng = vanStart;
-        state.safeRide.routePath = [vanStart, [pickup.lat, pickup.lng]];
+        state.safeRide.routePath = makeGridWalkPath(vanStart[0], vanStart[1], pickup.lat, pickup.lng);
+        state.safeRide.tripPath = makeGridWalkPath(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng);
         state.safeRide.progress = 0;
         state.safeRide.messages = [];
+        state.safeRide.rating = 5;
+        state.safeRide.feedbackTags = ['Felt safe', 'Friendly driver'];
+        state.safeRide.feedbackComment = '';
         navigate('saferide-active');
+
+        // Fetch real Evanston street-by-street driving paths for both approach & trip!
+        Promise.all([
+          fetchRealDrivingPath(vanStart[0], vanStart[1], pickup.lat, pickup.lng),
+          fetchRealDrivingPath(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng)
+        ]).then(([approachPath, tripPath]) => {
+          state.safeRide.routePath = approachPath;
+          state.safeRide.tripPath = tripPath;
+          if (state.view === 'saferide-active') renderSafeRideOnMap();
+        });
 
         clearTimeout(window._srMatchTimer);
         window._srMatchTimer = setTimeout(() => {
           if (state.safeRide.status === 'matching') {
             state.safeRide.status = 'enroute';
             showToast(`${driver.name} accepted your SafeRide!`);
-            renderCurrentView();
+            renderCurrentView(false);
           }
-        }, 1400);
+        }, 1200);
       }
 
       function advanceSafeRideDemoStage() {
@@ -1280,15 +1512,18 @@
         } else if (sr.status === 'arrived') {
           sr.status = 'in-trip';
           sr.etaMin = 5;
-          sr.routePath = [[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]];
-          sr.progress = 0.25;
-          sr.vanLatLng = interpolatePath(sr.routePath, sr.progress);
-          showToast('Ride started — heading to dropoff');
+          sr.routePath = (sr.tripPath && sr.tripPath.length >= 2) ? sr.tripPath : makeGridWalkPath(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng);
+          sr.progress = 0;
+          sr.vanLatLng = [pickup.lat, pickup.lng];
+          showToast('Ride started — heading to dropoff along Evanston streets');
         } else if (sr.status === 'in-trip') {
           sr.status = 'completed';
           sr.etaMin = 0;
+          sr.progress = 1;
           sr.vanLatLng = [dropoff.lat, dropoff.lng];
-          showToast('Arrived safely! Thanks for riding NU SafeRide.');
+          state.userLoc = { ...state.userLoc, lat: dropoff.lat, lng: dropoff.lng, name: dropoff.name };
+          renderUserLocationMarker();
+          showToast('Arrived safely! Please rate your SafeRide.');
         } else {
           sr.status = 'idle';
           navigate('home', false);
@@ -1766,6 +2001,86 @@
         const opt = state.trip.options[state.trip.selectedOptionIdx] || state.trip.options[0];
         const destObj = state.trip.destination || PLACES[0];
         const activeIdx = state.trip.activeStepIdx;
+        const isTransit = opt.type !== 'walk' && opt.stopIds && opt.stopIds.length >= 2;
+        const liveWait = isTransit ? getNearestVehicleForRoute(opt.routeId, opt.boardStopId) : null;
+        const ride = state.busRide;
+        const onThisBus = ride.active && ride.routeId === opt.routeId;
+        const finishedBus = ride.completed && ride.routeId === opt.routeId;
+
+        let liveBusCard = '';
+        if (isTransit && finishedBus) {
+          const alightStop = getStopById(opt.alightStopId);
+          liveBusCard = `
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 mb-3.5">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px] font-bold">✓</span>
+                <span class="text-xs font-extrabold text-emerald-900">Exited at ${alightStop ? alightStop.name : 'your stop'}</span>
+              </div>
+              <div class="text-xs text-emerald-800/90 mb-2.5">You're on the final walking leg to <strong>${destObj.name}</strong>.</div>
+              <button type="button" data-action="finish-trip" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                I've Arrived at ${destObj.name}
+              </button>
+            </div>
+          `;
+        } else if (isTransit && !onThisBus) {
+          const boardStop = getStopById(opt.boardStopId);
+          const distToBoard = boardStop ? haversineMiles(state.userLoc.lat, state.userLoc.lng, boardStop.lat, boardStop.lng) : 0;
+          const atStation = distToBoard <= 0.12;
+          liveBusCard = `
+            <div class="p-3.5 rounded-2xl bg-[#F3EFFA] border border-[#DDD4F2] mb-3.5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                  <span class="text-xs font-extrabold text-[#181424] truncate">${atStation ? `At ${boardStop.name} · Auto-board ready` : `Walk to ${boardStop ? boardStop.name : 'stop'}`}</span>
+                </div>
+                <span id="live-wait-delay">${delayBadgeHtml(liveWait.delayMin, liveWait.delayStatus)}</span>
+              </div>
+              <div class="text-xs text-gray-600 mb-2.5">
+                Bus #${liveWait.busNum} arriving in <strong id="live-wait-eta" class="text-[#4E2A84]">${liveWait.etaMin} min</strong>.
+                ${atStation ? 'Will auto-board when the bus pulls up!' : 'Head to the station to auto-board, or board now.'}
+              </div>
+              <div class="flex gap-2">
+                ${!atStation ? `
+                  <button type="button" data-action="walk-to-station" class="px-3 py-2.5 rounded-xl bg-white border border-[#DDD4F2] hover:border-[#4E2A84] text-[#4E2A84] font-bold text-xs transition shrink-0">
+                    Go to Station
+                  </button>
+                ` : ''}
+                <button type="button" data-action="board-bus" class="flex-1 py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="bus" class="w-4 h-4"></i>
+                  <span>Board Bus Now</span>
+                </button>
+              </div>
+            </div>
+          `;
+        } else if (onThisBus) {
+          const curStop = getStopById(ride.stopIds[ride.currentStopIdx]);
+          const nextStop = getStopById(ride.stopIds[Math.min(ride.currentStopIdx + 1, ride.stopIds.length - 1)]);
+          const alightStop = getStopById(ride.alightStopId);
+          const stopsLeft = Math.max(0, ride.stopIds.length - 1 - ride.currentStopIdx);
+          const pct = Math.min(100, Math.round(((ride.currentStopIdx + ride.segmentProgress) / Math.max(1, ride.stopIds.length - 1)) * 100));
+          const getReady = stopsLeft === 1;
+          liveBusCard = `
+            <div class="p-3.5 rounded-2xl ${getReady ? 'bg-amber-50 border-amber-300' : 'bg-[#4E2A84] border-[#4E2A84]'} border mb-3.5 ${getReady ? 'text-[#181424]' : 'text-white'} shadow-md">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider ${getReady ? 'text-amber-700' : 'text-purple-200'}">
+                  ${getReady ? '🔔 Get Ready — Your Stop is Next!' : `On Board · ${ride.routeName}`}
+                </span>
+                <span class="text-[11px] font-bold ${getReady ? 'text-amber-800' : 'text-white'}">${stopsLeft} stop${stopsLeft === 1 ? '' : 's'} left</span>
+              </div>
+              <div id="live-ride-next" class="text-sm font-extrabold mb-0.5">Next Stop: ${nextStop ? nextStop.name : 'Arriving'}</div>
+              <div id="live-ride-sub" class="text-[11px] ${getReady ? 'text-amber-900/80' : 'text-purple-200'} mb-2.5">Passing ${curStop ? curStop.name : ''} → Exit at ${alightStop ? alightStop.name : ''}</div>
+              <div class="w-full h-2 rounded-full ${getReady ? 'bg-amber-200' : 'bg-white/20'} overflow-hidden mb-2.5">
+                <div id="live-ride-bar" class="h-full ${getReady ? 'bg-amber-600' : 'bg-white'}" style="width:${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] ${getReady ? 'text-amber-800' : 'text-purple-200'}">Tip: Use the ${state.simSpeed}× speed slider above to fast-forward</span>
+                <button type="button" data-action="exit-bus" class="px-3 py-1 rounded-lg ${getReady ? 'bg-[#4E2A84] text-white' : 'bg-white text-[#4E2A84]'} text-[11px] font-bold shrink-0">
+                  Exit Bus
+                </button>
+              </div>
+            </div>
+          `;
+        }
 
         return `
           <div class="p-4 pb-6">
@@ -1781,6 +2096,8 @@
               </div>
               <span class="px-3 py-1 rounded-full bg-[#4E2A84] text-white text-xs font-extrabold shrink-0">${opt.totalMin} min</span>
             </div>
+
+            ${liveBusCard}
 
             <!-- Step-by-Step Timeline (matching Directions — step by step.jpg) -->
             <div class="p-3.5 rounded-2xl bg-white border border-[#E6E2F0] mb-4">
@@ -1875,6 +2192,7 @@
                   <div class="flex-1 min-w-0">
                     <div class="text-sm font-bold text-[#181424] truncate">${d.routeName}</div>
                     <div class="text-xs text-gray-500 truncate">${d.direction}</div>
+                    ${d.live ? `<div class="mt-1">${delayBadgeHtml(d.delayMin, d.delayStatus)}</div>` : ''}
                   </div>
                   <div class="text-right shrink-0">
                     <div class="text-sm font-extrabold" style="color:${d.color}">${d.etaMin} min</div>
@@ -1977,6 +2295,9 @@
         const sr = state.safeRide;
         const pickup = sr.pickup || state.userLoc;
         const dropoff = sr.dropoff || PLACES[0];
+        const pickupValid = isInSafeRideZone(pickup.lat, pickup.lng);
+        const dropoffValid = isInSafeRideZone(dropoff.lat, dropoff.lng);
+        const bothValid = pickupValid && dropoffValid;
 
         return `
           <div class="p-4 pb-6">
@@ -1986,43 +2307,63 @@
               </button>
               <div>
                 <h2 class="text-base font-extrabold text-[#181424]">Request a SafeRide</h2>
-                <p class="text-[11px] text-gray-500">Free NU van · Daily 7:00 PM – 3:00 AM</p>
+                <p class="text-[11px] text-gray-500">Anywhere-to-anywhere inside the Evanston zone · 7 PM–3 AM</p>
               </div>
             </div>
 
-            <!-- Pickup & Dropoff selectors (Screen 6) -->
-            <div class="p-3.5 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] mb-3.5 space-y-2.5">
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Pickup</label>
-                <select id="sr-pickup-select" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2F0] text-xs font-bold text-[#181424] focus:outline-none focus:border-[#4E2A84]">
-                  <option value="current" ${pickup.id === 'current' ? 'selected' : ''}>Current location (${state.userLoc.lat.toFixed(4)}, ${state.userLoc.lng.toFixed(4)})</option>
-                  ${PLACES.map(p => `<option value="${p.id}" ${pickup.id === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}
-                </select>
+            ${sr.mapPickMode ? `
+              <div class="mb-3 p-3 rounded-2xl bg-[#4E2A84] text-white flex items-center justify-between gap-2 shadow-sm">
+                <div class="text-xs font-bold">Tap inside the bright purple zone on the map to set ${sr.mapPickMode === 'pickup' ? 'Pickup' : 'Dropoff'}</div>
+                <button type="button" data-action="sr-cancel-pick" class="px-2.5 py-1 rounded-lg bg-white/20 text-[11px] font-bold shrink-0">Cancel</button>
               </div>
+            ` : ''}
+
+            <!-- Pickup & Dropoff: Type ANY Evanston address OR Pick on Map -->
+            <div class="p-3.5 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] mb-3.5 space-y-3">
               <div>
-                <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Dropoff</label>
-                <select id="sr-dropoff-select" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2F0] text-xs font-bold text-[#181424] focus:outline-none focus:border-[#4E2A84]">
-                  ${PLACES.map(p => `<option value="${p.id}" ${dropoff.id === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}
-                </select>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[10px] font-bold uppercase text-gray-500">Pickup ${pickupValid ? '✓ In zone' : '⚠ Outside zone'}</label>
+                  <button type="button" data-action="sr-pick-map" data-field="pickup" class="text-[11px] font-bold text-[#4E2A84] hover:underline flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3 h-3"></i>Pick on map
+                  </button>
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="sr-pickup-input" type="text" value="${(sr.pickupQuery || pickup.name).replace(/"/g, '&quot;')}" placeholder="Enter any Evanston address..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border ${pickupValid ? 'border-[#E6E2F0]' : 'border-red-400'} text-xs font-semibold text-[#181424] focus:outline-none focus:border-[#4E2A84]" />
+                  <button type="button" data-action="sr-apply-addr" data-field="pickup" class="px-2.5 py-2 rounded-xl bg-[#EAE5F5] hover:bg-[#DDD4F2] text-[#4E2A84] text-[11px] font-bold shrink-0">Set</button>
+                </div>
               </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[10px] font-bold uppercase text-gray-500">Dropoff ${dropoffValid ? '✓ In zone' : '⚠ Outside zone'}</label>
+                  <button type="button" data-action="sr-pick-map" data-field="dropoff" class="text-[11px] font-bold text-[#4E2A84] hover:underline flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3 h-3"></i>Pick on map
+                  </button>
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="sr-dropoff-input" type="text" value="${(sr.dropoffQuery || dropoff.name).replace(/"/g, '&quot;')}" placeholder="Enter any Evanston address..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border ${dropoffValid ? 'border-[#E6E2F0]' : 'border-red-400'} text-xs font-semibold text-[#181424] focus:outline-none focus:border-[#4E2A84]" />
+                  <button type="button" data-action="sr-apply-addr" data-field="dropoff" class="px-2.5 py-2 rounded-xl bg-[#EAE5F5] hover:bg-[#DDD4F2] text-[#4E2A84] text-[11px] font-bold shrink-0">Set</button>
+                </div>
+              </div>
+
+              ${!bothValid ? `
+                <div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-700 font-semibold">
+                  One of your pins is in the shaded out-of-zone area. Pick a spot inside the dashed purple boundary (Central St – South Blvd, Ashland/Green Bay – Lake Michigan).
+                </div>
+              ` : ''}
             </div>
 
             <!-- When: Now vs Later -->
             <div class="mb-3.5">
               <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">When</div>
               <div class="flex gap-1.5 p-1 rounded-xl bg-[#F4F3F8]">
-                <button type="button" data-action="sr-when" data-val="now" class="flex-1 py-2 rounded-lg text-xs font-bold transition ${sr.when === 'now' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500'}">Now ${state.nightMode ? '(~4 min)' : '(After 7 PM)'}</button>
+                <button type="button" data-action="sr-when" data-val="now" class="flex-1 py-2 rounded-lg text-xs font-bold transition ${sr.when === 'now' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500'}">Now (~4 min)</button>
                 <button type="button" data-action="sr-when" data-val="later" class="flex-1 py-2 rounded-lg text-xs font-bold transition ${sr.when === 'later' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500'}">Later</button>
               </div>
               ${sr.when === 'later' ? `
                 <select id="sr-later-time" class="mt-2 w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2F0] text-xs font-semibold text-[#181424]">
                   ${['7:30 PM', '8:30 PM', '9:30 PM', '10:30 PM', '11:00 PM', '12:00 AM', '1:00 AM'].map(t => `<option value="${t}" ${sr.laterTime === t ? 'selected' : ''}>Schedule for ${t}</option>`).join('')}
                 </select>
-              ` : ''}
-              ${!state.nightMode && sr.when === 'now' ? `
-                <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium">
-                  SafeRide runs 7:00 PM – 3:00 AM. You can still test booking right now or toggle Night Mode in the top bar.
-                </div>
               ` : ''}
             </div>
 
@@ -2048,14 +2389,10 @@
                 <input id="sr-accessible" type="checkbox" ${sr.accessible ? 'checked' : ''} class="w-4 h-4 accent-[#4E2A84] rounded" />
               </label>
               <div class="h-px bg-[#F0EDF7]"></div>
-              <input id="sr-note" type="text" value="${sr.note.replace(/"/g, '&quot;')}" placeholder="Pickup note (e.g. Waiting by Sheridan entrance)" class="w-full px-3 py-2 rounded-xl bg-[#F4F3F8] text-xs text-[#181424] focus:outline-none focus:ring-2 focus:ring-[#4E2A84]/30" />
+              <input id="sr-note" type="text" value="${sr.note.replace(/"/g, '&quot;')}" placeholder="Pickup note (e.g. Waiting by front door)" class="w-full px-3 py-2 rounded-xl bg-[#F4F3F8] text-xs text-[#181424] focus:outline-none focus:ring-2 focus:ring-[#4E2A84]/30" />
             </div>
 
-            <div class="text-[11px] text-gray-400 mb-3">
-              Coverage: Central St to South Blvd · Green Bay Rd to Lake Michigan (pickup or drop-off at a campus building).
-            </div>
-
-            <button type="button" data-action="submit-saferide" class="w-full py-3 rounded-2xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-sm shadow-md transition">
+            <button type="button" data-action="submit-saferide" ${!bothValid ? 'disabled' : ''} class="w-full py-3 rounded-2xl ${bothValid ? 'bg-[#4E2A84] hover:bg-[#3B1E66]' : 'bg-gray-300 cursor-not-allowed'} text-white font-bold text-sm shadow-md transition">
               Request SafeRide
             </button>
           </div>
@@ -2066,6 +2403,52 @@
         const sr = state.safeRide;
         const pickup = sr.pickup || state.userLoc;
         const dropoff = sr.dropoff || PLACES[0];
+
+        // Post-dropoff 5-Star SafeRide Feedback Screen!
+        if (sr.status === 'completed') {
+          const allTags = ['Felt safe', 'Friendly driver', 'Fast pickup', 'Clean van', 'Smooth ride'];
+          return `
+            <div class="p-4 pb-6">
+              <div class="text-center mb-4">
+                <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 mx-auto mb-2 flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                </div>
+                <h2 class="text-lg font-extrabold text-[#181424]">You've arrived safely!</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Dropped off at <strong>${dropoff.name}</strong></p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#FAF8FF] border border-[#E2D8F5] mb-4 text-center">
+                <div class="text-xs font-bold text-[#181424] mb-1">How was your SafeRide with ${sr.driver.name}?</div>
+                <div class="text-[11px] text-gray-500 mb-3">${sr.driver.van} · ${sr.driver.vehicle}</div>
+                <div class="flex items-center justify-center gap-2 mb-3">
+                  ${[1, 2, 3, 4, 5].map(n => `
+                    <button type="button" data-action="sr-rate" data-stars="${n}" class="p-1 transition transform hover:scale-110" aria-label="${n} stars">
+                      <i data-lucide="star" class="w-8 h-8 ${n <= sr.rating ? 'fill-amber-400 text-amber-500' : 'text-gray-300'}"></i>
+                    </button>
+                  `).join('')}
+                </div>
+                <div class="flex flex-wrap justify-center gap-1.5 mb-3">
+                  ${allTags.map(tag => {
+                    const active = sr.feedbackTags.includes(tag);
+                    return `
+                      <button type="button" data-action="sr-toggle-tag" data-tag="${tag}" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-[#4E2A84] text-white' : 'bg-white border border-[#E6E2F0] text-gray-600'}">
+                        ${tag}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <input id="sr-feedback-comment" type="text" value="${(sr.feedbackComment || '').replace(/"/g, '&quot;')}" placeholder="Optional feedback for NU SafeRide..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2F0] text-xs text-[#181424] focus:outline-none focus:border-[#4E2A84]" />
+              </div>
+
+              <button type="button" data-action="sr-submit-feedback" class="w-full py-3 rounded-2xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-sm shadow-md transition mb-2">
+                Submit ${sr.rating}★ Feedback
+              </button>
+              <button type="button" data-action="sr-skip-feedback" class="w-full py-2 rounded-xl text-xs font-semibold text-gray-500 hover:text-gray-800 transition">
+                Skip for now
+              </button>
+            </div>
+          `;
+        }
 
         const statusMap = {
           matching: { title: 'Finding a SafeRide van...', badge: 'Dispatching', sub: 'Connecting to nearest available NU van', etaText: 'Matching...' },
@@ -2141,11 +2524,31 @@
               ` : ''}
             </div>
 
-            <!-- Action Buttons -->
+            ${(sr.status === 'enroute' || sr.status === 'in-trip') ? `
+              <div class="w-full h-2 rounded-full bg-[#EAE5F5] overflow-hidden mb-3">
+                <div id="sr-live-bar" class="h-full bg-[#4E2A84]" style="width:${Math.round((sr.progress || 0) * 100)}%"></div>
+              </div>
+            ` : ''}
+
+            <!-- Action Buttons (Manual board button on arrival — no auto-board!) -->
             <div class="space-y-2">
-              <button type="button" data-action="advance-saferide" class="w-full py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition shadow-sm">
-                ${sr.status === 'completed' ? 'Done — Return Home' : 'Fast-Forward Ride Stage (Demo) →'}
-              </button>
+              ${sr.status === 'arrived' ? `
+                <button type="button" data-action="advance-saferide" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition shadow-md">
+                  ✓ I'm in the SafeRide (Board &amp; Start Trip)
+                </button>
+              ` : sr.status === 'enroute' ? `
+                <button type="button" data-action="advance-saferide" class="w-full py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition shadow-sm">
+                  Fast-Forward Wait (Van Arrives) →
+                </button>
+              ` : sr.status === 'in-trip' ? `
+                <button type="button" data-action="advance-saferide" class="w-full py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition shadow-sm">
+                  Fast-Forward to Dropoff →
+                </button>
+              ` : `
+                <button type="button" data-action="advance-saferide" class="w-full py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition shadow-sm">
+                  Done — Return Home
+                </button>
+              `}
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" data-action="go-home-keep-ride" class="py-2.5 rounded-xl bg-[#F4F3F8] hover:bg-[#EAE5F5] text-[#181424] font-bold text-xs transition">
                   Minimize
@@ -2184,8 +2587,9 @@
 
       }
 
-      function renderCurrentView() {
+      function renderCurrentView(animate = false) {
         const container = document.getElementById('sheet-content');
+        const prevScroll = container.scrollTop;
         let html = '';
         if (state.view === 'home') html = renderHomeView();
         else if (state.view === 'search') html = renderSearchView();
@@ -2196,7 +2600,8 @@
         else if (state.view === 'saferide-form') html = renderSafeRideFormView();
         else if (state.view === 'saferide-active') html = renderSafeRideActiveView();
 
-        container.innerHTML = `<div class="view-animate">${html}</div>`;
+        container.innerHTML = animate ? `<div class="view-animate">${html}</div>` : html;
+        if (!animate) container.scrollTop = prevScroll;
 
         // Floating map controls visibility
         const mapBack = document.getElementById('map-back-btn');
@@ -2226,6 +2631,9 @@
           } else if (state.view === 'home') {
             mapLegend.innerHTML = '<span class="text-[#4E2A84]">Tap a stop to view live lines</span>';
             mapLegend.className = 'flex absolute top-3 left-3 z-[440] bg-white/95 backdrop-blur border border-[#E6E2F0] rounded-full px-3 py-1.5 shadow-sm items-center gap-1.5 text-[10px] font-bold';
+          } else if (state.view === 'saferide-form') {
+            mapLegend.innerHTML = '<span class="flex items-center gap-1.5 text-[#4E2A84]"><span class="w-2.5 h-2.5 rounded-sm border border-[#4E2A84] bg-[#7C3AED]/20"></span>SafeRide Zone</span><span class="text-gray-400">|</span><span class="text-gray-500">Shaded = Outside</span>';
+            mapLegend.className = 'flex absolute top-3 left-14 z-[440] bg-white/95 backdrop-blur border border-[#E6E2F0] rounded-full px-2.5 py-1.5 shadow-sm items-center gap-2 text-[10px] font-bold';
           } else {
             mapLegend.className = 'hidden';
           }
@@ -2242,19 +2650,13 @@
             renderCurrentView();
           });
         }
-        const srPickup = document.getElementById('sr-pickup-select');
-        if (srPickup) {
-          srPickup.addEventListener('change', (e) => {
-            state.safeRide.pickup = e.target.value === 'current' ? state.userLoc : getPlaceById(e.target.value);
-            renderSafeRideOnMap();
-          });
+        const srPickupInp = document.getElementById('sr-pickup-input');
+        if (srPickupInp) {
+          srPickupInp.addEventListener('input', (e) => { state.safeRide.pickupQuery = e.target.value; });
         }
-        const srDropoff = document.getElementById('sr-dropoff-select');
-        if (srDropoff) {
-          srDropoff.addEventListener('change', (e) => {
-            state.safeRide.dropoff = getPlaceById(e.target.value);
-            renderSafeRideOnMap();
-          });
+        const srDropoffInp = document.getElementById('sr-dropoff-input');
+        if (srDropoffInp) {
+          srDropoffInp.addEventListener('input', (e) => { state.safeRide.dropoffQuery = e.target.value; });
         }
         const srLater = document.getElementById('sr-later-time');
         if (srLater) {
@@ -2267,6 +2669,10 @@
         const srNote = document.getElementById('sr-note');
         if (srNote) {
           srNote.addEventListener('input', (e) => { state.safeRide.note = e.target.value; });
+        }
+        const srFbComment = document.getElementById('sr-feedback-comment');
+        if (srFbComment) {
+          srFbComment.addEventListener('input', (e) => { state.safeRide.feedbackComment = e.target.value; });
         }
 
         if (window.lucide) lucide.createIcons();
@@ -2378,11 +2784,79 @@
         else if (action === 'open-directions') {
           state.trip.selectedOptionIdx = Number(target.dataset.idx);
           state.trip.activeStepIdx = 0;
+          state.busRide.active = false;
+          state.busRide.completed = false;
+          state.busRide.vehicleId = null;
           navigate('directions');
         }
         else if (action === 'set-step') {
           state.trip.activeStepIdx = Number(target.dataset.idx);
           renderCurrentView();
+        }
+        else if (action === 'walk-to-station') {
+          const opt = state.trip.options[state.trip.selectedOptionIdx];
+          const bStop = opt && getStopById(opt.boardStopId);
+          if (!bStop) return;
+          state.userLoc = { ...state.userLoc, lat: bStop.lat, lng: bStop.lng, name: bStop.name };
+          state.trip.activeStepIdx = 1;
+          renderUserLocationMarker();
+          map.panTo([bStop.lat, bStop.lng], { animate: true });
+          showToast(`Arrived at ${bStop.name} — waiting to auto-board!`);
+          renderCurrentView(false);
+        }
+        else if (action === 'board-bus') {
+          const opt = state.trip.options[state.trip.selectedOptionIdx];
+          if (!opt || !opt.stopIds || opt.stopIds.length < 2) return;
+          const firstStop = getStopById(opt.stopIds[0]);
+          const routeBus = state.vehicles.find(v => v.routeId === opt.routeId);
+          state.busRide = {
+            active: true,
+            completed: false,
+            vehicleId: routeBus ? routeBus.id : null,
+            routeId: opt.routeId,
+            routeName: ROUTES[opt.routeId].name,
+            stopIds: [...opt.stopIds],
+            currentStopIdx: 0,
+            segmentProgress: 0,
+            alightStopId: opt.alightStopId
+          };
+          state.trip.activeStepIdx = 2;
+          if (firstStop) {
+            state.userLoc = { ...state.userLoc, lat: firstStop.lat, lng: firstStop.lng, name: `On ${ROUTES[opt.routeId].name}` };
+            renderUserLocationMarker();
+            if (routeBus && vehicleMarkers[routeBus.id]) {
+              vehicleMarkers[routeBus.id].setLatLng([firstStop.lat, firstStop.lng]);
+            }
+            map.panTo([firstStop.lat, firstStop.lng]);
+          }
+          showToast(`Boarded ${ROUTES[opt.routeId].name}! Tracking stops live.`);
+          renderCurrentView(false);
+        }
+        else if (action === 'exit-bus') {
+          const curId = state.busRide.stopIds[state.busRide.currentStopIdx];
+          const curStop = getStopById(curId);
+          state.busRide.active = false;
+          state.busRide.completed = true;
+          state.busRide.vehicleId = null;
+          state.trip.activeStepIdx = 3;
+          if (curStop) {
+            state.userLoc = { ...state.userLoc, lat: curStop.lat, lng: curStop.lng, name: curStop.name };
+            renderUserLocationMarker();
+          }
+          showToast(`Exited bus at ${curStop ? curStop.name : 'stop'}`);
+          renderCurrentView(false);
+        }
+        else if (action === 'finish-trip') {
+          const destObj = state.trip.destination;
+          state.busRide.active = false;
+          state.busRide.completed = false;
+          state.busRide.vehicleId = null;
+          if (destObj) {
+            state.userLoc = { ...state.userLoc, lat: destObj.lat, lng: destObj.lng, name: destObj.name };
+            renderUserLocationMarker();
+          }
+          showToast(`Arrived at ${destObj ? destObj.name : 'destination'}!`);
+          navigate('home', false);
         }
         else if (action === 'next-step') {
           const opt = state.trip.options[state.trip.selectedOptionIdx];
@@ -2413,6 +2887,53 @@
         else if (action === 'open-saferide-home') openSafeRideForm(state.userLoc, PLACES[0]);
         else if (action === 'open-saferide-trip') openSafeRideForm(state.trip.start || state.userLoc, state.trip.destination || PLACES[0]);
         else if (action === 'resume-saferide') navigate('saferide-active');
+        else if (action === 'sr-pick-map') {
+          state.safeRide.mapPickMode = target.dataset.field;
+          showToast(`Tap inside the highlighted purple zone on the map to set ${target.dataset.field}`);
+          renderCurrentView(false);
+        }
+        else if (action === 'sr-cancel-pick') {
+          state.safeRide.mapPickMode = null;
+          renderCurrentView(false);
+        }
+        else if (action === 'sr-apply-addr') {
+          const field = target.dataset.field;
+          const raw = (field === 'pickup' ? state.safeRide.pickupQuery : state.safeRide.dropoffQuery).trim();
+          if (raw.length < 3) return;
+          (async () => {
+            let resolved = null;
+            try {
+              const qWithCity = /evanston/i.test(raw) ? raw : `${raw}, Evanston, IL`;
+              const url = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(qWithCity)}&searchExtent=-87.725,42.025,-87.665,42.080&location=-87.680,42.055&maxLocations=1&outSR=4326&f=json`;
+              const res = await fetch(url);
+              if (res.ok) {
+                const data = await res.json();
+                const c = data.candidates && data.candidates[0];
+                if (c && c.score >= 70 && c.location) {
+                  const shortLabel = c.address.replace(/,\s*(Evanston,\s*)?Illinois.*$/i, '').replace(/,\s*USA$/i, '').trim();
+                  resolved = makeAddressPlaceObj(shortLabel || raw, c.location.y, c.location.x, 'Evanston, IL');
+                }
+              }
+            } catch (err) {}
+            if (!resolved) resolved = parseCustomEvanstonAddress(raw);
+            if (!resolved) return;
+            if (field === 'pickup') {
+              state.safeRide.pickup = resolved;
+              state.safeRide.pickupQuery = resolved.name;
+            } else {
+              state.safeRide.dropoff = resolved;
+              state.safeRide.dropoffQuery = resolved.name;
+            }
+            if (!isInSafeRideZone(resolved.lat, resolved.lng)) {
+              showToast('Address is outside the SafeRide zone!');
+            } else {
+              showToast(`${field === 'pickup' ? 'Pickup' : 'Dropoff'} updated to ${resolved.name}`);
+            }
+            window._shouldRefitMap = true;
+            renderCurrentView(false);
+            window._shouldRefitMap = false;
+          })();
+        }
         else if (action === 'sr-when') {
           state.safeRide.when = target.dataset.val;
           renderCurrentView();
@@ -2424,6 +2945,28 @@
         }
         else if (action === 'submit-saferide') submitSafeRideRequest();
         else if (action === 'advance-saferide') advanceSafeRideDemoStage();
+        else if (action === 'sr-rate') {
+          state.safeRide.rating = Number(target.dataset.stars) || 5;
+          renderCurrentView(false);
+        }
+        else if (action === 'sr-toggle-tag') {
+          const tag = target.dataset.tag;
+          const idx = state.safeRide.feedbackTags.indexOf(tag);
+          if (idx >= 0) state.safeRide.feedbackTags.splice(idx, 1);
+          else state.safeRide.feedbackTags.push(tag);
+          renderCurrentView(false);
+        }
+        else if (action === 'sr-submit-feedback') {
+          const stars = state.safeRide.rating;
+          const driverName = state.safeRide.driver.name;
+          state.safeRide.status = 'idle';
+          showToast(`Thanks! Rated ${driverName} ${stars}★ for NU SafeRide.`);
+          navigate('home', false);
+        }
+        else if (action === 'sr-skip-feedback') {
+          state.safeRide.status = 'idle';
+          navigate('home', false);
+        }
         else if (action === 'go-home-keep-ride') navigate('home', false);
         else if (action === 'cancel-saferide') cancelSafeRide();
         else if (action === 'open-msg-modal') {
@@ -2443,6 +2986,13 @@
         updateTopBarUI();
         if (window.lucide) lucide.createIcons();
       });
+      const speedSlider = document.getElementById('sim-speed-slider');
+      if (speedSlider) {
+        speedSlider.addEventListener('input', (e) => {
+          state.simSpeed = Number(e.target.value) || 1;
+          document.getElementById('sim-speed-label').textContent = state.simSpeed + '×';
+        });
+      }
       document.getElementById('btn-time-mode').addEventListener('click', () => {
         state.nightMode = !state.nightMode;
         updateTopBarUI();
@@ -2485,44 +3035,203 @@
 
       window.addEventListener('resize', () => map.invalidateSize());
 
-      let tickCount = 0;
+      function triggerAutoBoard(opt, busObj) {
+        if (!opt || !opt.stopIds || opt.stopIds.length < 2) return;
+        const firstStop = getStopById(opt.stopIds[0]);
+        state.busRide = {
+          active: true,
+          completed: false,
+          vehicleId: busObj ? busObj.id : null,
+          routeId: opt.routeId,
+          routeName: ROUTES[opt.routeId].name,
+          stopIds: [...opt.stopIds],
+          currentStopIdx: 0,
+          segmentProgress: 0,
+          alightStopId: opt.alightStopId
+        };
+        state.trip.activeStepIdx = 2;
+        if (firstStop) {
+          state.userLoc = { ...state.userLoc, lat: firstStop.lat, lng: firstStop.lng, name: `On ${ROUTES[opt.routeId].name}` };
+          renderUserLocationMarker();
+        }
+        showToast(`Bus #${busObj ? busObj.busNum : ''} pulled up — Auto-boarded ${ROUTES[opt.routeId].name}!`);
+        renderCurrentView(false);
+      }
+
       if (window._nuTransitInterval) clearInterval(window._nuTransitInterval);
-      window._nuTransitInterval = setInterval(() => {
-        tickCount += 1;
+      if (window._nuTransitRaf) cancelAnimationFrame(window._nuTransitRaf);
 
-        // Move shuttles along real Evanston routes
+      let lastFrameTime = performance.now();
+      let delayAccumSec = 0;
+      let uiTextAccumSec = 0;
+
+      function simulationFrame(now) {
+        const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        const mult = state.simSpeed || 1;
+        const simDt = dt * mult;
+
+        // 1. Smooth 60fps constant-speed linear bus movement (skip the bus currently locked to user's ride)
         state.vehicles.forEach(v => {
-          v.t = (v.t + v.speed) % 1;
+          v.t = (v.t + v.speed * simDt) % 1;
+          if (state.busRide.active && state.busRide.vehicleId === v.id) return;
+          if (vehicleMarkers[v.id] && vehiclesLayer.hasLayer(vehicleMarkers[v.id])) {
+            vehicleMarkers[v.id].setLatLng(getVehicleLatLng(v));
+          }
         });
-        renderLiveVehicles();
 
-        // Animate active SafeRide van smoothly
+        // 2. Auto-board ONLY when user is at the boarding station AND a visible bus actually pulls right up to it!
+        if (state.view === 'directions' && !state.busRide.active && !state.busRide.completed) {
+          const opt = state.trip.options[state.trip.selectedOptionIdx];
+          if (opt && opt.type !== 'walk' && opt.boardStopId && opt.stopIds && opt.stopIds.length >= 2) {
+            const bStop = getStopById(opt.boardStopId);
+            if (bStop) {
+              const userDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, bStop.lat, bStop.lng);
+              if (userDist <= 0.08) {
+                const routeBuses = state.vehicles.filter(v => v.routeId === opt.routeId);
+                for (const b of routeBuses) {
+                  const pos = getVehicleLatLng(b);
+                  const busDist = haversineMiles(pos[0], pos[1], bStop.lat, bStop.lng);
+                  if (busDist <= 0.025) {
+                    triggerAutoBoard(opt, b);
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // 3. Smooth 60fps On-Bus movement (realistic ~30s/stop at 1x, locked together with bus marker!)
+        const ride = state.busRide;
+        if (ride.active && ride.stopIds.length >= 2) {
+          ride.segmentProgress += 0.032 * simDt;
+          if (ride.segmentProgress >= 1) {
+            ride.segmentProgress = 0;
+            ride.currentStopIdx += 1;
+            const reachedStop = getStopById(ride.stopIds[ride.currentStopIdx]);
+            if (ride.currentStopIdx >= ride.stopIds.length - 1) {
+              ride.active = false;
+              ride.completed = true;
+              ride.vehicleId = null;
+              state.trip.activeStepIdx = 3;
+              if (reachedStop) {
+                state.userLoc = { ...state.userLoc, lat: reachedStop.lat, lng: reachedStop.lng, name: reachedStop.name };
+                renderUserLocationMarker();
+              }
+              showToast(`Arrived at ${reachedStop ? reachedStop.name : 'your stop'}! Exit bus now.`);
+              renderCurrentView(false);
+            } else {
+              const stopsLeft = ride.stopIds.length - 1 - ride.currentStopIdx;
+              const nextSt = getStopById(ride.stopIds[ride.currentStopIdx + 1]);
+              if (stopsLeft === 1 && nextSt) {
+                showToast(`Next stop is yours: ${nextSt.name}!`);
+              }
+              if (state.view === 'directions') renderCurrentView(false);
+            }
+          }
+          if (ride.active) {
+            const sA = getStopById(ride.stopIds[ride.currentStopIdx]);
+            const sB = getStopById(ride.stopIds[Math.min(ride.currentStopIdx + 1, ride.stopIds.length - 1)]);
+            if (sA && sB) {
+              const lat = sA.lat + (sB.lat - sA.lat) * ride.segmentProgress;
+              const lng = sA.lng + (sB.lng - sA.lng) * ride.segmentProgress;
+              state.userLoc = { ...state.userLoc, lat, lng };
+              if (userMarker) userMarker.setLatLng([lat, lng]);
+              if (ride.vehicleId && vehicleMarkers[ride.vehicleId]) {
+                vehicleMarkers[ride.vehicleId].setLatLng([lat, lng]);
+              }
+              const barEl = document.getElementById('live-ride-bar');
+              if (barEl) {
+                const pct = Math.min(100, Math.round(((ride.currentStopIdx + ride.segmentProgress) / Math.max(1, ride.stopIds.length - 1)) * 100));
+                barEl.style.width = pct + '%';
+              }
+            }
+          }
+        }
+
+        // 4. Smooth 60fps SafeRide van movement (locks blue GPS dot to van during in-trip!)
         const sr = state.safeRide;
         if (sr.status === 'enroute' || sr.status === 'in-trip') {
-          sr.progress = Math.min(1, sr.progress + 0.045);
-          sr.vanLatLng = interpolatePath(sr.routePath, sr.progress);
+          sr.progress = Math.min(1, sr.progress + 0.018 * simDt);
+          sr.vanLatLng = interpolatePath(sr.routePath, sr.progress, false);
           if (safeRideVanMarker) safeRideVanMarker.setLatLng(sr.vanLatLng);
-          sr.etaMin = Math.max(1, Math.ceil((1 - sr.progress) * (sr.status === 'enroute' ? 4 : 5)));
+          if (sr.status === 'in-trip') {
+            state.userLoc = { ...state.userLoc, lat: sr.vanLatLng[0], lng: sr.vanLatLng[1] };
+            if (userMarker) userMarker.setLatLng(sr.vanLatLng);
+          }
+          const srBar = document.getElementById('sr-live-bar');
+          if (srBar) srBar.style.width = Math.round(sr.progress * 100) + '%';
+          const nextEta = Math.max(1, Math.ceil((1 - sr.progress) * (sr.status === 'enroute' ? 4 : 5)));
+          if (nextEta !== sr.etaMin) {
+            sr.etaMin = nextEta;
+            if (state.view === 'saferide-active') renderCurrentView(false);
+          }
           if (sr.progress >= 1) {
             if (sr.status === 'enroute') {
               sr.status = 'arrived';
               sr.etaMin = 0;
               showToast('Your NU SafeRide van has arrived!');
-              renderCurrentView();
+              renderCurrentView(false);
             } else if (sr.status === 'in-trip') {
+              const d = sr.dropoff || PLACES[0];
               sr.status = 'completed';
               sr.etaMin = 0;
-              showToast('You have arrived safely!');
-              renderCurrentView();
+              sr.vanLatLng = [d.lat, d.lng];
+              state.userLoc = { ...state.userLoc, lat: d.lat, lng: d.lng, name: d.name };
+              renderUserLocationMarker();
+              if (safeRideVanMarker) safeRideVanMarker.setLatLng([d.lat, d.lng]);
+              showToast('Arrived safely! Rate your SafeRide below.');
+              renderCurrentView(false);
             }
           }
         }
 
-        // Refresh live ETA text periodically without disrupting typing
-        if (tickCount % 6 === 0 && state.view !== 'search' && state.view !== 'saferide-form') {
-          renderCurrentView();
+        // 5. Realistic random 1-5 min delays & recoveries (without flickering the UI!)
+        delayAccumSec += simDt;
+        if (delayAccumSec >= 12) {
+          delayAccumSec = 0;
+          const v = state.vehicles[Math.floor(Math.random() * state.vehicles.length)];
+          const roll = Math.random();
+          const prevDelay = v.delayMin || 0;
+          if (prevDelay === 0 && roll < 0.35) {
+            v.delayMin = 1 + Math.floor(Math.random() * 5);
+            v.delayStatus = 'delayed';
+            if (state.view === 'directions' || state.view === 'stop-detail' || state.view === 'line-detail') {
+              showToast(`${ROUTES[v.routeId].shortName} Bus #${v.busNum} delayed +${v.delayMin} min (traffic)`);
+            }
+          } else if (prevDelay > 0 && roll < 0.62) {
+            const recover = 1 + Math.floor(Math.random() * 2);
+            v.delayMin = Math.max(0, prevDelay - recover);
+            v.delayStatus = v.delayMin === 0 ? 'ontime' : 'recovering';
+            if (v.delayMin === 0 && (state.view === 'directions' || state.view === 'stop-detail')) {
+              showToast(`${ROUTES[v.routeId].shortName} Bus #${v.busNum} is back on time!`);
+            }
+          } else if (prevDelay > 0 && prevDelay < 5 && roll > 0.82) {
+            v.delayMin = Math.min(5, prevDelay + 1);
+            v.delayStatus = 'delayed';
+          }
         }
-      }, 900);
+
+        // 6. Lightweight in-place ETA text update on Directions every 1s (ZERO DOM wipe!)
+        uiTextAccumSec += dt;
+        if (uiTextAccumSec >= 1.0) {
+          uiTextAccumSec = 0;
+          const waitEtaEl = document.getElementById('live-wait-eta');
+          const waitDelayEl = document.getElementById('live-wait-delay');
+          if (waitEtaEl && state.view === 'directions' && !state.busRide.active) {
+            const opt = state.trip.options[state.trip.selectedOptionIdx];
+            if (opt && opt.routeId && opt.boardStopId) {
+              const info = getNearestVehicleForRoute(opt.routeId, opt.boardStopId);
+              waitEtaEl.textContent = info.etaMin + ' min';
+              if (waitDelayEl) waitDelayEl.innerHTML = delayBadgeHtml(info.delayMin, info.delayStatus);
+            }
+          }
+        }
+
+        window._nuTransitRaf = requestAnimationFrame(simulationFrame);
+      }
+      window._nuTransitRaf = requestAnimationFrame(simulationFrame);
     })();
   </script>
 </body>
