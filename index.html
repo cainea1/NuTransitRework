@@ -24,6 +24,79 @@
       --border-soft: #E6E2F0;
     }
 
+
+    /* ===== Figma Prototype v2 design tokens ===== */
+    :root {
+      --surface-bg: #F6F6F9;
+      --surface-card: #FFFFFF;
+      --brand-purple: #4E2A84;
+      --brand-purple-dark: #3E2169;
+      --brand-purple-light: #ECE8F4;
+      --text-primary: #1C1C24;
+      --text-secondary: #6E6E7A;
+      --border-line: #E0E0E8;
+      --border-handle: #CCCCD4;
+    }
+    .ui-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0; }
+    .ui-label-right { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+    .ui-section { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
+    .ui-stack { display: flex; flex-direction: column; gap: 8px; }
+    .ui-row { background: var(--surface-card); border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; transition: background .15s ease, box-shadow .15s ease; }
+    .ui-row.cursor-pointer:hover, button.ui-row:hover { box-shadow: 0 0 0 1.5px var(--brand-purple-light); }
+    .ui-icon { width: 40px; height: 40px; border-radius: 20px; background: var(--brand-purple-light); color: var(--brand-purple); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ui-icon svg { width: 20px; height: 20px; }
+    .ui-icon.solid { background: var(--brand-purple); color: #fff; }
+    .ui-icon.neutral { background: var(--surface-bg); color: var(--text-primary); }
+    .ui-title { font-size: 16px; font-weight: 600; color: var(--text-primary); line-height: 1.25; }
+    .ui-sub { font-size: 13px; font-weight: 400; color: var(--text-secondary); line-height: 1.3; }
+    .ui-time { font-size: 15px; font-weight: 600; color: var(--brand-purple); white-space: nowrap; line-height: 1.25; }
+    .ui-chev { width: 16px; height: 16px; color: var(--text-secondary); flex-shrink: 0; }
+    .ui-card { background: var(--surface-card); border-radius: 14px; padding: 14px; }
+    .ui-h1 { font-size: 22px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+    .ui-h2 { font-size: 20px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+    .ui-divider { height: 1px; background: var(--border-line); width: 100%; }
+    .ui-field-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); line-height: 1.2; }
+    .ui-field-value { font-size: 15px; font-weight: 500; color: var(--text-primary); line-height: 1.3; }
+    .ui-marker-ring { width: 12px; height: 12px; border-radius: 9999px; border: 2.5px solid var(--brand-purple); background: #fff; flex-shrink: 0; margin: 0 2px; }
+    .ui-marker-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--brand-purple); flex-shrink: 0; margin: 0 4px; }
+    .ui-marker-ring.bad { border-color: #DC2626; }
+    .ui-marker-dot.bad { background: #DC2626; }
+    .ui-btn-primary { width: 100%; background: var(--brand-purple); color: #fff; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 600; text-align: center; transition: background .15s ease; }
+    .ui-btn-primary:hover { background: var(--brand-purple-dark); }
+    .ui-btn-primary:disabled { background: #C9C6D3; cursor: not-allowed; }
+    .ui-btn-secondary { width: 100%; background: var(--surface-card); color: var(--text-primary); border: 1.5px solid var(--border-line); border-radius: 12px; padding: 12.5px; font-size: 16px; font-weight: 600; text-align: center; transition: border-color .15s ease; }
+    .ui-btn-secondary:hover { border-color: var(--brand-purple); }
+    .ui-btn-secondary.danger { color: #B42318; }
+    .ui-pill-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-card); border: 1.5px solid var(--border-line); border-radius: 9999px; padding: 7px 14px; font-size: 14px; font-weight: 600; color: var(--text-primary); white-space: nowrap; transition: border-color .15s ease; }
+    .ui-pill-btn:hover { border-color: var(--brand-purple); }
+    .ui-pill-btn svg { width: 16px; height: 16px; }
+    .ui-pill-btn.brand { border-color: var(--brand-purple); color: var(--brand-purple); }
+    .ui-pill-btn.solid { background: var(--brand-purple); border-color: var(--brand-purple); color: #fff; padding: 10px 20px; font-size: 16px; }
+    .ui-chip { display: inline-flex; align-items: center; background: var(--brand-purple-light); color: var(--brand-purple); border-radius: 9999px; padding: 6px 14px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+    .ui-chip.active { background: var(--brand-purple); color: #fff; }
+    .ui-tag { font-size: 11px; font-weight: 600; color: var(--text-secondary); background: var(--surface-bg); border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
+    .ui-badge { font-size: 11px; font-weight: 700; color: #fff; background: var(--brand-purple); border-radius: 9999px; padding: 2px 8px; white-space: nowrap; }
+    .ui-round-btn { width: 32px; height: 32px; border-radius: 16px; background: var(--surface-bg); color: var(--text-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s ease; }
+    .ui-round-btn:hover { background: var(--brand-purple-light); }
+    .ui-round-btn.brand { background: var(--brand-purple-light); color: var(--brand-purple); }
+    .ui-round-btn svg { width: 16px; height: 16px; }
+    .ui-star { color: var(--brand-purple); }
+    .ui-star.off { color: #A6A3B3; }
+    .ui-star.on { fill: var(--brand-purple); }
+    .ui-segment { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--border-line); }
+    .ui-segment button { flex: 1; padding: 8px 0; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--text-secondary); transition: background .15s ease; }
+    .ui-segment button.active { background: var(--surface-card); color: var(--text-primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .ui-saferide { background: var(--brand-purple); border-radius: 14px; padding: 12px; color: #fff; display: flex; flex-direction: column; gap: 10px; }
+    .ui-saferide .ui-icon { background: rgba(255,255,255,0.15); color: #fff; }
+    .ui-saferide-btn { width: 100%; background: #fff; color: var(--brand-purple); border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 600; transition: background .15s ease; }
+    .ui-saferide-btn:hover { background: #F5F2FB; }
+    .ui-input { width: 100%; background: transparent; border: none; outline: none; padding: 0; font-size: 15px; font-weight: 500; color: var(--text-primary); }
+    .ui-input::placeholder { color: var(--text-secondary); font-weight: 400; }
+    .ui-search-box { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--brand-purple); border-radius: 10px; padding: 10px 12px; background: #fff; }
+    .ui-timeline { position: relative; }
+    .ui-timeline-rail { position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: var(--brand-purple); }
+    .ui-sheet-pad { padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
@@ -83,14 +156,14 @@
       max-width: 430px;
       height: 100%;
       max-height: calc(100dvh - 66px);
-      background: #FFFFFF;
+      background: var(--surface-bg);
       border-radius: 32px;
       overflow: hidden;
       box-shadow: 0 24px 60px rgba(32, 18, 62, 0.22), 0 0 0 7px #1D1829;
       position: relative;
     }
     .stage-phone .map-wrapper {
-      height: 44%;
+      height: 38%;
       min-height: 220px;
       width: 100%;
       position: relative;
@@ -100,14 +173,14 @@
       flex: 1;
       min-height: 0;
       width: 100%;
-      background: #FFFFFF;
-      border-top-left-radius: 22px;
-      border-top-right-radius: 22px;
-      margin-top: -16px;
+      background: var(--surface-bg);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      margin-top: -20px;
       z-index: 500;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 -8px 24px rgba(24, 20, 36, 0.12);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
       overflow: hidden;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -115,7 +188,7 @@
     @media (max-width: 768px), (pointer: coarse) {
       .stage-phone {
         padding: 0;
-        background: #FFFFFF;
+        background: var(--surface-bg);
       }
       .phone-bezel {
         max-width: 100%;
@@ -131,8 +204,11 @@
       width: 100%;
       height: 100%;
       min-height: 220px;
-      background: #E8ECEF;
+      background: #ECEFE8;
     }
+    /* Muted basemap, closer to the Figma map (soft land, white roads) */
+    .leaflet-tile-pane { filter: saturate(0.45) brightness(1.05) contrast(0.95); }
+    .leaflet-control-zoom { display: none; }
     .leaflet-bottom {
       bottom: 20px !important;
     }
@@ -162,8 +238,9 @@
       border-color: #FFFFFF;
     }
     .stop-dot.starred {
-      border-color: #D97706;
-      background: #FEF3C7;
+      border-color: #4E2A84;
+      background: #4E2A84;
+      box-shadow: 0 0 0 3px #FFFFFF, 0 2px 6px rgba(0,0,0,0.28);
     }
     .bus-badge {
       display: flex;
@@ -187,7 +264,7 @@
       border-radius: 9999px;
       background: #4E2A84;
       color: #FFFFFF;
-      border: 3px solid #FFFFFF;
+      border: 2px solid #FFFFFF;
       box-shadow: 0 0 0 6px rgba(78, 42, 132, 0.25), 0 4px 12px rgba(0,0,0,0.35);
       animation: pulseRing 1.8s infinite;
     }
@@ -200,10 +277,11 @@
       width: 18px;
       height: 18px;
       border-radius: 9999px;
-      background: #2563EB;
+      background: #4E2A84;
       border: 3px solid #FFFFFF;
-      box-shadow: 0 0 0 7px rgba(37, 99, 235, 0.24), 0 2px 6px rgba(0,0,0,0.28);
+      box-shadow: 0 0 0 19px rgba(78, 42, 132, 0.16), 0 2px 6px rgba(0,0,0,0.28);
     }
+    .van-badge svg { width: 18px; height: 18px; }
     .leaflet-tooltip.nu-tip {
       background: #1B1528;
       color: #FFFFFF;
@@ -284,8 +362,8 @@
       <div id="stage-inner" class="phone-bezel">
         <!-- Mobile Bottom Sheet (Prototype v2 UI) -->
         <aside class="sheet-panel" id="sheet-panel">
-          <div class="w-full flex justify-center pt-2 pb-1" id="sheet-handle">
-            <div class="w-10 h-1 rounded-full bg-gray-300"></div>
+          <div class="w-full flex justify-center pt-2.5 pb-2" id="sheet-handle">
+            <div style="width:36px;height:5px;border-radius:3px;background:var(--border-handle)"></div>
           </div>
           <div id="sheet-content" class="sheet-scroll"></div>
         </aside>
@@ -294,37 +372,30 @@
         <section class="map-wrapper" id="map-wrapper">
           <div id="map"></div>
 
-          <!-- Floating Map Controls -->
-          <div id="map-top-overlay" class="absolute top-3 left-3 right-3 z-[450] flex items-center justify-between gap-2 pointer-events-none">
-            <div class="flex items-center gap-2 pointer-events-auto">
-              <button id="map-back-btn" type="button" class="hidden w-9 h-9 rounded-full bg-white shadow-md border border-[#E6E2F0] flex items-center justify-center text-[#181424] hover:bg-[#F3EFFA] transition" aria-label="Back">
-                <i data-lucide="chevron-left" class="w-5 h-5"></i>
-              </button>
-              <button id="map-search-pill" type="button" class="bg-white/95 backdrop-blur shadow-md border border-[#E6E2F0] rounded-full px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm font-medium text-gray-600 hover:border-[#4E2A84] transition">
-                <i data-lucide="search" class="w-4 h-4 text-[#4E2A84]"></i>
-                <span>Where to on campus?</span>
-              </button>
-            </div>
-            <div class="flex items-center gap-1.5 pointer-events-auto">
-              <button id="btn-recenter" type="button" class="w-9 h-9 rounded-full bg-white shadow-md border border-[#E6E2F0] flex items-center justify-center text-[#4E2A84] hover:bg-[#F3EFFA] transition" title="Recenter on Northwestern campus">
-                <i data-lucide="locate-fixed" class="w-4 h-4"></i>
-              </button>
-            </div>
+          <!-- Floating Map Controls (Figma: search bar on Home, round back button elsewhere) -->
+          <div id="map-top-overlay" class="absolute left-4 right-4 z-[450] flex items-center gap-2 pointer-events-none" style="top:16px">
+            <button id="map-back-btn" type="button" class="hidden pointer-events-auto w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#1C1C24] hover:bg-[#F6F6F9] transition shrink-0" style="box-shadow:0 2px 8px rgba(0,0,0,0.15)" aria-label="Back">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button id="map-search-pill" type="button" class="hidden pointer-events-auto flex-1 h-12 bg-white rounded-xl px-3.5 flex items-center gap-2.5 text-left transition" style="box-shadow:0 2px 10px rgba(0,0,0,0.12)">
+              <i data-lucide="search" class="w-5 h-5 text-[#1C1C24] shrink-0"></i>
+              <span class="text-[15px] text-[#6E6E7A]">Search a location</span>
+            </button>
+            <!-- Compact Map Legend -->
+            <div id="map-legend" class="hidden"></div>
           </div>
 
-          <!-- Floating Route Summary Pill (visible on Trip Options / Directions) -->
-          <div id="map-route-pill" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-[450] bg-white/95 backdrop-blur border border-[#E6E2F0] shadow-lg rounded-full px-4 py-1.5 text-xs font-semibold text-[#181424] whitespace-nowrap"></div>
+          <!-- Recenter -->
+          <button id="btn-recenter" type="button" class="absolute right-4 z-[450] w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#4E2A84] hover:bg-[#F6F6F9] transition" style="bottom:32px;box-shadow:0 2px 8px rgba(0,0,0,0.15)" title="Recenter on Northwestern campus">
+            <i data-lucide="locate-fixed" class="w-[18px] h-[18px]"></i>
+          </button>
+
+          <!-- Floating Route Summary Pill (Figma "Leg pop-up") -->
+          <div id="map-route-pill" class="hidden absolute left-4 z-[450] bg-white rounded-[10px] px-3 py-[7px] text-xs font-medium text-[#1C1C24] whitespace-nowrap" style="bottom:32px;box-shadow:0 2px 10px rgba(0,0,0,0.15)"></div>
 
           <!-- Move-Me Banner -->
-          <div id="move-me-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[460] bg-[#4E2A84] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+          <div id="move-me-banner" class="hidden absolute top-[72px] left-1/2 -translate-x-1/2 z-[460] bg-[#4E2A84] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-lg whitespace-nowrap">
             Tap anywhere on the Evanston map to set your location
-          </div>
-
-          <!-- Compact Map Legend -->
-          <div id="map-legend" class="flex absolute top-3 left-3 z-[440] bg-white/92 backdrop-blur border border-[#E6E2F0] rounded-full px-2.5 py-1 shadow-sm items-center gap-2 text-[10px] font-bold text-gray-700">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#4E2A84]"></span>Intercampus</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED]"></span>Campus Loop</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0D9488]"></span>CTA 201</span>
           </div>
         </section>
       </div>
@@ -606,6 +677,7 @@
         userLoc: { id: 'current', name: 'Current location (Sheridan & Foster)', shortName: 'Current location', lat: 42.0543, lng: -87.6756, campus: true },
         starredStops: loadSavedSet('nu_transit_starred_stops', ['sheridan-foster']),
         starredPlaces: loadSavedSet('nu_transit_starred_places', ['tech', 'main-library']),
+        starredRoutes: loadSavedSet('nu_transit_starred_routes', ['intercampus']),
         recentPlaces: ['tech', 'spac-place', 'ryan-field-place'],
         customPlaces: [],
         geocodeResults: [],
@@ -1394,22 +1466,22 @@
         const boundsPts = [[startObj.lat, startObj.lng], [destObj.lat, destObj.lng]];
 
         if (opt.walkLeg1) {
-          L.polyline(opt.walkLeg1, { color: '#4E2A84', weight: 4, dashArray: '6, 8', opacity: 0.9 }).addTo(tripOverlayLayer);
+          L.polyline(opt.walkLeg1, { color: '#4E2A84', weight: 4, dashArray: '0.1, 9', lineCap: 'round', opacity: 0.95 }).addTo(tripOverlayLayer);
         }
         if (opt.transitLeg) {
           L.polyline(opt.transitLeg, { color: opt.color, weight: 6, opacity: 0.95 }).addTo(tripOverlayLayer);
           boundsPts.push(opt.transitLeg[0], opt.transitLeg[1]);
         }
         if (opt.walkLeg2) {
-          L.polyline(opt.walkLeg2, { color: '#4E2A84', weight: 4, dashArray: '6, 8', opacity: 0.9 }).addTo(tripOverlayLayer);
+          L.polyline(opt.walkLeg2, { color: '#4E2A84', weight: 4, dashArray: '0.1, 9', lineCap: 'round', opacity: 0.95 }).addTo(tripOverlayLayer);
         }
 
         // Destination pin
         const destIcon = L.divIcon({
           className: '',
-          html: `<div style="width:28px;height:28px;border-radius:9999px;background:#4E2A84;color:#fff;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.3);font-size:12px;font-weight:800;">★</div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
+          html: `<div style="width:22px;height:22px;border-radius:9999px;background:#4E2A84;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);"></div>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
         });
         L.marker([destObj.lat, destObj.lng], { icon: destIcon, zIndexOffset: 700 })
           .bindTooltip(destObj.name, { direction: 'top', offset: [0, -14], className: 'nu-tip' })
@@ -1489,7 +1561,7 @@
         if (state.view === 'saferide-active' && state.safeRide.status !== 'idle') {
           const vanIcon = L.divIcon({
             className: '',
-            html: `<div class="van-badge" title="NU SafeRide Van">🚐</div>`,
+            html: `<div class="van-badge" title="NU SafeRide Van"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></svg></div>`,
             iconSize: [34, 34],
             iconAnchor: [17, 17]
           });
@@ -1617,9 +1689,15 @@
       }
 
       function openSafeRideForm(pickupOverride, dropoffOverride) {
+        if (!isSafeRideActiveAt(state.simMinutesOfDay)) {
+          showToast('SafeRide runs 7 PM – 3 AM');
+          return;
+        }
         state.safeRide.pickup = pickupOverride || state.trip.start || state.userLoc;
         state.safeRide.dropoff = dropoffOverride || state.trip.destination || PLACES[0];
-        state.safeRide.when = state.nightMode ? 'now' : 'later';
+        state.safeRide.when = 'now';
+        state.safeRide.pickupQuery = '';
+        state.safeRide.dropoffQuery = '';
         navigate('saferide-form');
       }
 
@@ -1636,6 +1714,18 @@
         renderCurrentView();
       }
 
+      function toggleStarRoute(routeId) {
+        if (state.starredRoutes.has(routeId)) {
+          state.starredRoutes.delete(routeId);
+          showToast('Removed route from Starred');
+        } else {
+          state.starredRoutes.add(routeId);
+          showToast('Saved route to Starred');
+        }
+        persistSet('nu_transit_starred_routes', state.starredRoutes);
+        renderCurrentView();
+      }
+
       function toggleStarPlace(placeId) {
         if (state.starredPlaces.has(placeId)) {
           state.starredPlaces.delete(placeId);
@@ -1649,6 +1739,11 @@
       }
 
       function submitSafeRideRequest() {
+        if (!isSafeRideActiveAt(state.simMinutesOfDay)) {
+          showToast('SafeRide runs 7 PM – 3 AM');
+          navigate('home', false);
+          return;
+        }
         const pickup = state.safeRide.pickup || state.userLoc;
         const dropoff = state.safeRide.dropoff || PLACES[0];
         const driver = DRIVERS[Math.floor(Math.random() * DRIVERS.length)];
@@ -1746,8 +1841,90 @@
       // =========================================================================
       // 6. VIEW RENDERERS (Faithful to Figma Prototype v2)
       // =========================================================================
+      // ---- Figma Prototype v2 UI helpers ----
+      function ic(name, cls = '') {
+        return `<i data-lucide="${name}" class="${cls}"></i>`;
+      }
+      function attrStr(attrs) {
+        return Object.entries(attrs || {})
+          .filter(([, v]) => v !== undefined && v !== null && v !== '')
+          .map(([k, v]) => `${k}="${String(v).replace(/"/g, '&quot;')}"`)
+          .join(' ');
+      }
+      function uiSection(left, right = '') {
+        return `<div class="ui-section"><span class="ui-label">${left}</span>${right ? `<span class="ui-label-right">${right}</span>` : ''}</div>`;
+      }
+      // Standard list row (Figma "Route Row" component)
+      function uiRow({ icon = 'bus-front', iconClass = '', title, subtitle = '', time = '', timeSub = '', trailing = '', chevron = true, attrs = {} }) {
+        const clickable = attrs['data-action'] ? 'cursor-pointer' : '';
+        return `
+          <div class="ui-row ${clickable}" ${attrStr(attrs)}>
+            <div class="ui-icon ${iconClass}">${ic(icon)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="ui-title truncate">${title}</div>
+              ${subtitle ? `<div class="ui-sub truncate">${subtitle}</div>` : ''}
+            </div>
+            ${time ? `<div class="text-right shrink-0"><div class="ui-time">${time}</div>${timeSub ? `<div class="ui-sub" style="font-size:12px">${timeSub}</div>` : ''}</div>` : ''}
+            ${trailing}
+            ${chevron ? ic('chevron-right', 'ui-chev') : ''}
+          </div>`;
+      }
+      function uiStar(on, size = 'w-4 h-4') {
+        return ic('star', `${size} ui-star ${on ? 'on' : 'off'}`);
+      }
+      // Start/Destination style field (marker + small label + value)
+      function uiField({ marker = 'ring', label, valueHtml, bad = false, attrs = {}, trailing = '' }) {
+        const tag = attrs['data-action'] ? 'button type="button"' : 'div';
+        const close = attrs['data-action'] ? 'button' : 'div';
+        return `
+          <div class="flex items-center gap-3 w-full">
+            <span class="${marker === 'ring' ? 'ui-marker-ring' : 'ui-marker-dot'} ${bad ? 'bad' : ''}"></span>
+            <${tag} class="flex-1 min-w-0 text-left" ${attrStr(attrs)}>
+              <div class="ui-field-label">${label}</div>
+              ${valueHtml}
+            </${close}>
+            ${trailing}
+          </div>`;
+      }
+      function safeRideOpenNow() {
+        return isSafeRideActiveAt(state.simMinutesOfDay);
+      }
+      // In-app SafeRide banner (Figma "SafeRide banner") — only during SafeRide hours (7 PM – 3 AM)
+      function uiSafeRideBanner(title, subtitle, btnLabel, action) {
+        if (!safeRideOpenNow()) return '';
+        return `
+          <div class="ui-saferide">
+            <div class="flex items-center gap-3">
+              <div class="ui-icon">${ic('car-front')}</div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[16px] font-semibold leading-tight">${title}</div>
+                <div class="text-[13px] opacity-80 leading-snug">${subtitle}</div>
+              </div>
+            </div>
+            <button type="button" data-action="${action}" class="ui-saferide-btn">${btnLabel}</button>
+          </div>`;
+      }
+      function lineNames(lines) {
+        return lines.map(l => {
+          const r = ROUTES[l];
+          return l === 'intercampus' ? 'Intercampus' : l === 'loop' ? 'Campus Loop' : 'CTA 201';
+        }).join(' · ');
+      }
+      function routeHeadway(routeId) {
+        const tt = TIMETABLES[routeId];
+        return routeId === 'loop' ? 15 : (tt ? tt.headwayMin : ROUTES[routeId].frequencyMin);
+      }
+      function tripOptTitle(opt) {
+        if (opt.type === 'walk' || !opt.routeId) return opt.title;
+        const n = opt.routeId === 'intercampus' ? 'Intercampus' : opt.routeId === 'loop' ? 'Campus Loop' : 'CTA 201';
+        return `${n} + walk`;
+      }
+      function stripDirLabel(label) {
+        return (label || '').replace(/\s*\(.*\)\s*$/, '');
+      }
+
       function renderHomeView() {
-        // Compute nearby stops sorted by distance from userLoc
+        // Version B home: Starred Stops & Starred Routes first
         const nearbyStops = STOPS.map(s => {
           const dist = haversineMiles(state.userLoc.lat, state.userLoc.lng, s.lat, s.lng);
           const deps = getNextDeparturesForStop(s.id);
@@ -1755,351 +1932,202 @@
         }).sort((a, b) => a.dist - b.dist);
 
         const starredStopObjs = nearbyStops.filter(s => state.starredStops.has(s.id));
-        const starredPlaceObjs = [...PLACES, ...state.customPlaces].filter(p => state.starredPlaces.has(p.id));
+        const starredRouteObjs = Object.values(ROUTES).filter(r => state.starredRoutes.has(r.id));
+        const otherRoutes = Object.values(ROUTES).filter(r => !state.starredRoutes.has(r.id));
+        const otherNearby = nearbyStops.filter(s => !state.starredStops.has(s.id)).slice(0, 3);
 
-        const activeBanner = state.safeRide.status !== 'idle' && state.safeRide.status !== 'completed' ? `
-          <button type="button" data-action="resume-saferide" class="w-full mb-3 p-3 rounded-2xl bg-[#4E2A84] text-white flex items-center justify-between shadow-md hover:bg-[#3B1E66] transition text-left">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-sm">🚐</div>
-              <div>
-                <div class="text-xs font-bold">Active SafeRide · ${state.safeRide.status === 'arrived' ? 'Van arrived!' : state.safeRide.status === 'in-trip' ? 'In transit' : `Arriving in ${state.safeRide.etaMin} min`}</div>
-                <div class="text-[11px] text-purple-200">${state.safeRide.driver.van} → ${(state.safeRide.dropoff || PLACES[0]).name}</div>
-              </div>
+        const sr = state.safeRide;
+        const activeBanner = sr.status !== 'idle' && sr.status !== 'completed' ? `
+          <button type="button" data-action="resume-saferide" class="ui-row" style="background:var(--brand-purple-light)">
+            <div class="ui-icon solid">${ic('car-front')}</div>
+            <div class="flex-1 min-w-0">
+              <div class="ui-title truncate">Your SafeRide · ${sr.status === 'arrived' ? 'Driver is here' : sr.status === 'in-trip' ? 'On the way' : sr.status === 'matching' ? 'Finding a driver' : `Arriving in ~${sr.etaMin} min`}</div>
+              <div class="ui-sub truncate">To ${(sr.dropoff || PLACES[0]).name}</div>
             </div>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-purple-200"></i>
+            ${ic('chevron-right', 'ui-chev')}
           </button>
         ` : '';
 
+        const stopRow = (s, icon) => uiRow({
+          icon,
+          title: s.name,
+          subtitle: lineNames(s.lines),
+          time: s.nextDep && !s.nextDep.inactive ? `${s.nextDep.etaMin} min` : 'Off',
+          attrs: { 'data-action': 'open-stop', 'data-id': s.id }
+        });
+        const routeRow = (r) => {
+          const nearest = findNearestStop(state.userLoc.lat, state.userLoc.lng, r.id);
+          const active = isRouteActiveAt(r.id, state.simMinutesOfDay);
+          const eta = nearest.stop ? getLiveEtaToStop(r.id, nearest.stop.id) : 5;
+          return uiRow({
+            icon: 'bus-front',
+            title: r.name,
+            subtitle: active ? `${stripDirLabel(r.directions[0].shortLabel)} · ${nearest.stop ? nearest.stop.name : 'Campus'}` : `Not running · ${TIMETABLES[r.id] ? TIMETABLES[r.id].hoursText : ''}`,
+            time: active ? `${eta} min` : 'Off',
+            attrs: { 'data-action': 'open-line', 'data-id': r.id }
+          });
+        };
+
         return `
-          <div class="p-4 pb-6">
+          <div class="ui-sheet-pad">
             ${activeBanner}
 
-            <!-- Search bar + 1-Tap SafeRide Shortcut (Prototype v2 Home B + Q2) -->
-            <div class="flex items-center gap-2 mb-3.5">
-              <button type="button" data-action="open-search" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] hover:border-[#4E2A84] flex items-center gap-2 text-left transition">
-                <i data-lucide="search" class="w-4 h-4 text-[#4E2A84] shrink-0"></i>
-                <span class="text-xs sm:text-sm font-medium text-gray-500 truncate">Where to? (Tech, SPAC...)</span>
-              </button>
-              <button type="button" data-action="open-saferide-home" class="px-3 py-2.5 rounded-2xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 transition" title="Request an NU SafeRide">
-                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                <span>SafeRide</span>
-              </button>
+            <div>
+              ${uiSection('Starred stops')}
+              <div class="ui-stack">
+                ${starredStopObjs.length ? starredStopObjs.map(s => stopRow(s, 'star')).join('') : `
+                  <div class="ui-card ui-sub">Tap ${uiStar(false, 'w-3.5 h-3.5 inline -mt-0.5')} on any stop to keep it here.</div>`}
+              </div>
             </div>
 
-            <!-- Q1/Q4 Stop-First vs Lines Toggle -->
-            <div class="flex items-center gap-1.5 p-1 rounded-xl bg-[#F4F3F8] mb-4">
-              <button type="button" data-action="set-home-tab" data-tab="stops" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${state.homeTab === 'stops' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500 hover:text-gray-800'}">
-                Nearby Stops
-              </button>
-              <button type="button" data-action="set-home-tab" data-tab="lines" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${state.homeTab === 'lines' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500 hover:text-gray-800'}">
-                Campus Lines
-              </button>
+            <div>
+              ${uiSection('Starred routes')}
+              <div class="ui-stack">
+                ${starredRouteObjs.length ? starredRouteObjs.map(routeRow).join('') : `
+                  <div class="ui-card ui-sub">Open a route and tap ${uiStar(false, 'w-3.5 h-3.5 inline -mt-0.5')} to keep it here.</div>`}
+              </div>
             </div>
 
-            <!-- Q3 Starred Stops & Places (full-size cards matching Nearby Stops) -->
-            ${(starredStopObjs.length || starredPlaceObjs.length) ? `
-              <div class="mb-4">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Starred Stops &amp; Places</span>
-                  <span class="text-[11px] font-semibold text-[#4E2A84]">${starredStopObjs.length + starredPlaceObjs.length} saved</span>
-                </div>
-                <div class="space-y-2">
-                  ${starredStopObjs.map(s => `
-                    <div class="p-3 rounded-2xl bg-[#FAF8FF] border border-[#DDD4F2] hover:border-[#4E2A84] transition flex items-center gap-3 cursor-pointer shadow-xs" data-action="open-stop" data-id="${s.id}">
-                      <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                        <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-500"></i>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="text-sm font-bold text-[#181424] truncate">${s.name}</div>
-                        <div class="text-xs text-gray-500 truncate">${s.walkMin} min walk · ${s.lines.map(l => ROUTES[l].shortName).join(', ')}</div>
-                      </div>
-                      <div class="text-right shrink-0">
-                        <div class="text-sm font-extrabold text-[#4E2A84]">${s.nextDep && !s.nextDep.inactive ? `${s.nextDep.etaMin} min` : 'Off'}</div>
-                        <div class="text-[10px] font-semibold text-gray-400">${s.nextDep ? s.nextDep.shortName : ''}</div>
-                      </div>
-                      <button type="button" data-action="star-stop" data-id="${s.id}" class="p-1.5 rounded-full hover:bg-[#EAE2F8] transition shrink-0" title="Remove from Starred">
-                        <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-500"></i>
-                      </button>
-                    </div>
-                  `).join('')}
-                  ${starredPlaceObjs.map(p => {
-                    const pDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, p.lat, p.lng);
-                    return `
-                      <div class="p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 cursor-pointer" data-action="pick-place" data-id="${p.id}">
-                        <div class="w-9 h-9 rounded-full bg-[#F3EFFA] text-[#4E2A84] flex items-center justify-center shrink-0">
-                          <i data-lucide="navigation" class="w-4 h-4"></i>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                          <div class="text-sm font-bold text-[#181424] truncate">${p.name}</div>
-                          <div class="text-xs text-gray-500 truncate">${p.subtitle}</div>
-                        </div>
-                        <div class="text-right shrink-0">
-                          <div class="text-xs font-extrabold text-[#4E2A84]">${walkMinutes(pDist)} min</div>
-                          <div class="text-[10px] text-gray-400">walk</div>
-                        </div>
-                        <button type="button" data-action="star-place" data-id="${p.id}" class="p-1.5 rounded-full hover:bg-[#F3EFFA] transition shrink-0" title="Remove from Starred">
-                          <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-500"></i>
-                        </button>
-                      </div>
-                    `;
-                  }).join('')}
+            ${uiSafeRideBanner('Need a SafeRide?', 'Book a ride right here in NU Transit', 'Request a SafeRide', 'open-saferide-home')}
+
+            ${otherNearby.length ? `
+              <div>
+                ${uiSection('Nearby stops')}
+                <div class="ui-stack">
+                  ${otherNearby.map(s => uiRow({
+                    icon: 'map-pin',
+                    title: s.name,
+                    subtitle: `${s.walkMin} min walk · ${lineNames(s.lines)}`,
+                    time: s.nextDep && !s.nextDep.inactive ? `${s.nextDep.etaMin} min` : 'Off',
+                    attrs: { 'data-action': 'open-stop', 'data-id': s.id }
+                  })).join('')}
                 </div>
               </div>
             ` : ''}
 
-            ${state.homeTab === 'stops' ? `
-              <!-- NEARBY STOPS (Prototype v2 Home B primary list) -->
-              <div class="mb-4">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Nearby Stops</span>
-                  <span class="text-[11px] text-gray-400">Live GPS</span>
-                </div>
-                <div class="space-y-2">
-                  ${nearbyStops.slice(0, 5).map(s => `
-                    <div class="p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 cursor-pointer" data-action="open-stop" data-id="${s.id}">
-                      <div class="w-9 h-9 rounded-full bg-[#F3EFFA] text-[#4E2A84] flex items-center justify-center shrink-0">
-                        <i data-lucide="map-pin" class="w-4 h-4"></i>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="text-sm font-bold text-[#181424] truncate">${s.name}</div>
-                        <div class="text-xs text-gray-500 truncate">${s.walkMin} min walk · ${s.lines.map(l => ROUTES[l].shortName).join(', ')}</div>
-                      </div>
-                      <div class="text-right shrink-0">
-                        <div class="text-sm font-extrabold text-[#4E2A84]">${s.nextDep && !s.nextDep.inactive ? `${s.nextDep.etaMin} min` : 'Off'}</div>
-                        <div class="text-[10px] font-semibold text-gray-400">${s.nextDep ? s.nextDep.shortName : ''}</div>
-                      </div>
-                      <button type="button" data-action="star-stop" data-id="${s.id}" class="p-1.5 rounded-full hover:bg-[#F3EFFA] transition shrink-0" title="Star stop">
-                        <i data-lucide="star" class="w-4 h-4 ${state.starredStops.has(s.id) ? 'fill-amber-400 text-amber-500' : 'text-gray-300'}"></i>
-                      </button>
-                    </div>
-                  `).join('')}
-                </div>
+            ${otherRoutes.length ? `
+              <div>
+                ${uiSection('All routes')}
+                <div class="ui-stack">${otherRoutes.map(routeRow).join('')}</div>
               </div>
-
-              <!-- NEARBY LINES preview -->
-              <div class="mb-4">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Nearby Lines</span>
-                </div>
-                <div class="space-y-2">
-                  ${Object.values(ROUTES).map(r => {
-                    const nearest = findNearestStop(state.userLoc.lat, state.userLoc.lng, r.id);
-                    const eta = nearest.stop ? getLiveEtaToStop(r.id, nearest.stop.id) : 5;
-                    return `
-                      <button type="button" data-action="open-line" data-id="${r.id}" class="w-full p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 text-left">
-                        <div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-extrabold text-xs shrink-0" style="background:${r.color}">${r.shortName}</div>
-                        <div class="flex-1 min-w-0">
-                          <div class="text-sm font-bold text-[#181424] truncate">${r.name}</div>
-                          <div class="text-xs text-gray-500 truncate">Next at ${nearest.stop ? nearest.stop.name : 'Campus'}</div>
-                        </div>
-                        <div class="text-right shrink-0">
-                          <div class="text-sm font-extrabold" style="color:${r.color}">${eta} min</div>
-                          <div class="text-[10px] text-gray-400">Live</div>
-                        </div>
-                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            ` : `
-              <!-- ALL CAMPUS LINES VIEW -->
-              <div class="space-y-2.5 mb-4">
-                ${Object.values(ROUTES).map(r => {
-                  const buses = state.vehicles.filter(v => v.routeId === r.id);
-                  const nearest = findNearestStop(state.userLoc.lat, state.userLoc.lng, r.id);
-                  const eta = nearest.stop ? getLiveEtaToStop(r.id, nearest.stop.id) : 4;
-                  return `
-                    <button type="button" data-action="open-line" data-id="${r.id}" class="w-full p-3.5 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition text-left">
-                      <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl text-white flex items-center justify-center font-extrabold text-xs shrink-0" style="background:${r.color}">${r.shortName}</div>
-                        <div class="flex-1 min-w-0">
-                          <div class="flex items-center gap-2">
-                            <span class="text-sm font-bold text-[#181424]">${r.name}</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F3EFFA] text-[#4E2A84]">${buses.length} live</span>
-                          </div>
-                          <div class="text-xs text-gray-500 mt-0.5">${r.directions[0].stops.length} Evanston stops · Every ${r.frequencyMin} min</div>
-                        </div>
-                        <div class="text-right">
-                          <div class="text-sm font-extrabold" style="color:${r.color}">${eta} min</div>
-                          <div class="text-[10px] text-gray-400">nearest</div>
-                        </div>
-                      </div>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            `}
-
-            <!-- In-App SafeRide Card (Q2 Finding: SafeRide right inside NU Transit) -->
-            <div class="p-4 rounded-2xl bg-[#4E2A84] text-white shadow-md">
-              <div class="flex items-start gap-3 mb-3">
-                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                  <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
-                </div>
-                <div class="flex-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-bold">Need a SafeRide?</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${state.nightMode ? 'bg-emerald-400/20 text-emerald-200' : 'bg-amber-400/20 text-amber-200'}">
-                      ${state.nightMode ? 'Active · 7 PM–3 AM' : 'Opens at 7 PM'}
-                    </span>
-                  </div>
-                  <p class="text-xs text-purple-100/90 mt-0.5">Book a free NU SafeRide van right here in NU Transit — no second app needed.</p>
-                </div>
-              </div>
-              <button type="button" data-action="open-saferide-home" class="w-full py-2.5 rounded-xl bg-white hover:bg-purple-50 text-[#4E2A84] font-bold text-xs transition shadow-sm">
-                ${state.nightMode ? 'Request a SafeRide Now' : 'Schedule a SafeRide for Tonight'}
-              </button>
-            </div>
+            ` : ''}
           </div>
         `;
       }
 
       function renderSearchView() {
         const q = state.searchQuery.trim().toLowerCase();
-        const startName = state.trip.start ? state.trip.start.name : state.userLoc.shortName;
+        const startName = state.trip.start ? (state.trip.start.shortName || state.trip.start.name) : 'Current location';
         const destName = state.trip.destination ? state.trip.destination.name : '';
+        const editingStart = state.searchField === 'start';
 
         const stopAsPlaces = STOPS.map(s => ({
           id: 'stop-' + s.id,
           stopId: s.id,
           name: s.name,
-          subtitle: `${s.lines.map(l => ROUTES[l].shortName).join(', ')} Stop · ${s.subtitle}`,
+          subtitle: `Stop · ${lineNames(s.lines)}`,
           lat: s.lat,
           lng: s.lng,
           isStop: true,
           dist: haversineMiles(state.userLoc.lat, state.userLoc.lng, s.lat, s.lng) * 1.22,
-          starred: state.starredStops.has(s.id),
-          recent: false
+          starred: state.starredStops.has(s.id)
         }));
         let candidates = [
           ...PLACES.map(p => ({
             ...p,
             dist: haversineMiles(state.userLoc.lat, state.userLoc.lng, p.lat, p.lng) * 1.22,
-            starred: state.starredPlaces.has(p.id),
-            recent: state.recentPlaces.includes(p.id)
+            starred: state.starredPlaces.has(p.id)
           })),
           ...stopAsPlaces
         ];
-
-        if (state.searchFilter === 'starred') candidates = candidates.filter(c => c.starred);
-        if (state.searchFilter === 'recent') candidates = candidates.filter(c => c.recent);
         if (q) {
-          candidates = candidates.filter(c =>
-            c.name.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q)
-          );
+          candidates = candidates.filter(c => c.name.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q));
+        } else {
+          const recents = state.recentPlaces.map(id => candidates.find(c => c.id === id)).filter(Boolean);
+          candidates = [...recents, ...candidates.filter(c => !state.recentPlaces.includes(c.id))];
         }
+        candidates = candidates.slice(0, 12);
+
+        const starredPlaces = [...PLACES, ...state.customPlaces].filter(p => state.starredPlaces.has(p.id));
+
+        const searchBox = `
+          <div class="ui-search-box mt-1">
+            <span class="${editingStart ? 'ui-marker-ring' : 'ui-marker-dot'}"></span>
+            <input id="search-input" type="text" value="${state.searchQuery.replace(/"/g, '&quot;')}" placeholder="${editingStart ? 'Search a starting point' : 'Search a building or Evanston address'}" class="ui-input" />
+            ${state.searchQuery ? `<button type="button" data-action="clear-search" class="text-[#6E6E7A] hover:text-[#1C1C24] shrink-0" aria-label="Clear">${ic('x', 'w-[18px] h-[18px]')}</button>` : ''}
+          </div>`;
+
+        const addrMatches = (() => {
+          if (q.length < 3) return '';
+          if (state.geocodeLoading) {
+            return `<div class="ui-card ui-sub flex items-center gap-2">${ic('loader', 'w-4 h-4 animate-spin text-[#4E2A84]')}Looking up "${state.searchQuery}" in Evanston…</div>`;
+          }
+          const rows = state.geocodeResults.length
+            ? state.geocodeResults.map((g, gi) => {
+                const gDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, g.lat, g.lng) * 1.22;
+                return uiRow({ icon: 'map-pin', title: g.name, subtitle: `Address · ${gDist.toFixed(1)} mi`, trailing: '<span class="ui-tag">Address</span>', chevron: false, attrs: { 'data-action': 'select-geocode-result', 'data-idx': gi } });
+              }).join('')
+            : (() => {
+                const customAddr = parseCustomEvanstonAddress(state.searchQuery);
+                if (!customAddr) return '';
+                const cDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, customAddr.lat, customAddr.lng) * 1.22;
+                return uiRow({ icon: 'map-pin', title: customAddr.name, subtitle: `Address · ${cDist.toFixed(1)} mi`, trailing: '<span class="ui-tag">Address</span>', chevron: false, attrs: { 'data-action': 'select-custom-address' } });
+              })();
+          return rows ? `<div>${uiSection('Evanston addresses')}<div class="ui-stack">${rows}</div></div>` : '';
+        })();
 
         return `
-          <div class="p-4 pb-6">
-            <div class="flex items-center gap-2 mb-3">
-              <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424]">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-              </button>
-              <h2 class="text-base font-bold text-[#181424]">Plan a trip</h2>
+          <div class="ui-sheet-pad">
+            <div class="flex items-center gap-3">
+              <button type="button" data-action="go-back" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#1C1C24] shrink-0" style="box-shadow:0 2px 8px rgba(0,0,0,0.12)" aria-label="Back">${ic('chevron-left', 'w-5 h-5')}</button>
+              <h2 class="text-[18px] font-semibold text-[#1C1C24]">Plan a trip</h2>
             </div>
 
-            <!-- Start / Destination Card (Screens 8, 9, 15) -->
-            <div class="p-3 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] mb-3 space-y-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#4E2A84] shrink-0"></span>
-                <button type="button" data-action="focus-field" data-field="start" class="flex-1 text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold ${state.searchField === 'start' ? 'bg-white border border-[#4E2A84] text-[#181424]' : 'text-gray-600 hover:bg-white/70'}">
-                  <span class="block text-[10px] font-bold uppercase text-gray-400">Start</span>
-                  ${startName}
-                </button>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full border-2 border-[#4E2A84] bg-white shrink-0"></span>
-                <div class="flex-1 relative">
-                  <input id="search-input" type="text" value="${state.searchQuery.replace(/"/g, '&quot;')}" placeholder="${state.searchField === 'start' ? 'Search starting point or address...' : 'Building or any Evanston address (e.g. 1815 Chicago Ave)...'}" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-[#4E2A84] text-sm font-medium text-[#181424] focus:outline-none" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Quick Filter Pills -->
-            <div class="flex items-center gap-2 mb-3">
-              <button type="button" data-action="set-search-filter" data-filter="all" class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.searchFilter === 'all' ? 'bg-[#4E2A84] text-white' : 'bg-[#F4F3F8] text-gray-600 hover:bg-[#EAE5F5]'}">All Campus</button>
-              <button type="button" data-action="set-search-filter" data-filter="starred" class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.searchFilter === 'starred' ? 'bg-[#4E2A84] text-white' : 'bg-[#F4F3F8] text-gray-600 hover:bg-[#EAE5F5]'}">★ Starred (${state.starredPlaces.size})</button>
-              <button type="button" data-action="set-search-filter" data-filter="recent" class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.searchFilter === 'recent' ? 'bg-[#4E2A84] text-white' : 'bg-[#F4F3F8] text-gray-600 hover:bg-[#EAE5F5]'}">Recent</button>
-            </div>
-
-            ${state.searchField === 'start' ? `
-              <button type="button" data-action="use-current-loc" class="w-full mb-2.5 p-3 rounded-2xl bg-[#F3EFFA] border border-[#E2D8F5] flex items-center gap-3 text-left hover:border-[#4E2A84] transition">
-                <div class="w-8 h-8 rounded-full bg-[#4E2A84] text-white flex items-center justify-center">
-                  <i data-lucide="locate-fixed" class="w-4 h-4"></i>
-                </div>
-                <div>
-                  <div class="text-xs font-bold text-[#4E2A84]">Use Current Location</div>
-                  <div class="text-[11px] text-gray-500">${state.userLoc.name}</div>
-                </div>
-              </button>
-            ` : ''}
-
-            ${q.length >= 3 ? (() => {
-              if (state.geocodeLoading) {
-                return `<div class="mb-3 px-3 py-2.5 rounded-2xl bg-[#F3EFFA] text-xs font-semibold text-[#4E2A84] flex items-center gap-2"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i>Looking up "${state.searchQuery}" in Evanston...</div>`;
-              }
-              if (state.geocodeResults.length) {
-                return `
-                  <div class="mb-3 space-y-1.5">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-[#4E2A84]">Evanston Address Matches</div>
-                    ${state.geocodeResults.map((g, gi) => {
-                      const gDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, g.lat, g.lng) * 1.22;
-                      return `
-                        <button type="button" data-action="select-geocode-result" data-idx="${gi}" class="w-full p-3 rounded-2xl bg-[#F3EFFA] border border-[#4E2A84]/40 hover:border-[#4E2A84] transition flex items-center gap-3 text-left">
-                          <div class="w-8 h-8 rounded-full bg-[#4E2A84] text-white flex items-center justify-center shrink-0">
-                            <i data-lucide="map-pin" class="w-4 h-4"></i>
-                          </div>
-                          <div class="flex-1 min-w-0">
-                            <div class="text-xs font-extrabold text-[#181424] truncate">${g.name}</div>
-                            <div class="text-[11px] text-gray-600 truncate">${g.subtitle} · ${gDist.toFixed(2)} mi</div>
-                          </div>
-                          <i data-lucide="chevron-right" class="w-4 h-4 text-[#4E2A84] shrink-0"></i>
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-                `;
-              }
-              const customAddr = parseCustomEvanstonAddress(state.searchQuery);
-              if (!customAddr) return '';
-              const cDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, customAddr.lat, customAddr.lng) * 1.22;
-              return `
-                <button type="button" data-action="select-custom-address" class="w-full mb-3 p-3 rounded-2xl bg-[#F3EFFA] border border-[#4E2A84]/40 hover:border-[#4E2A84] transition flex items-center gap-3 text-left">
-                  <div class="w-8 h-8 rounded-full bg-[#4E2A84] text-white flex items-center justify-center shrink-0">
-                    <i data-lucide="map-pin" class="w-4 h-4"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <div class="text-xs font-extrabold text-[#4E2A84] truncate">Route to "${customAddr.name}"</div>
-                    <div class="text-[11px] text-gray-600 truncate">${customAddr.subtitle} · ${cDist.toFixed(2)} mi</div>
-                  </div>
-                  <i data-lucide="chevron-right" class="w-4 h-4 text-[#4E2A84] shrink-0"></i>
-                </button>
-              `;
-            })() : ''}
-
-            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Evanston Addresses &amp; Campus Places</div>
-            <div class="space-y-1.5">
-              ${candidates.length ? candidates.map(p => `
-                <div class="p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 cursor-pointer" data-action="select-search-place" data-id="${p.id}">
-                  <div class="w-8 h-8 rounded-full bg-[#F3EFFA] text-[#4E2A84] flex items-center justify-center shrink-0">
-                    <i data-lucide="map-pin" class="w-4 h-4"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <div class="text-sm font-bold text-[#181424] truncate">${p.name}</div>
-                    <div class="text-xs text-gray-500 truncate">${p.subtitle}</div>
-                  </div>
-                  <div class="text-xs font-semibold text-gray-400 shrink-0">${p.dist.toFixed(1)} mi</div>
-                  <button type="button" data-action="star-place" data-id="${p.id}" class="p-1.5 rounded-full hover:bg-[#F3EFFA] transition shrink-0" title="Star destination">
-                    <i data-lucide="star" class="w-4 h-4 ${p.starred ? 'fill-amber-400 text-amber-500' : 'text-gray-300'}"></i>
-                  </button>
-                </div>
-              `).join('') : `
-                <div class="p-6 text-center text-xs text-gray-500 bg-[#F4F3F8] rounded-2xl">
-                  No campus places match "${state.searchQuery}". Try "Tech", "SPAC", "Main Library", or "Ryan Field".
-                </div>
+            <div class="ui-card flex flex-col gap-2">
+              ${editingStart ? `
+                <div><div class="ui-field-label pl-1">Start</div>${searchBox}</div>
+                ${uiField({ marker: 'dot', label: 'Destination', valueHtml: `<div class="ui-field-value truncate">${destName || '<span class="text-[#6E6E7A] font-normal">Choose destination</span>'}</div>`, attrs: { 'data-action': 'focus-field', 'data-field': 'destination' } })}
+              ` : `
+                ${uiField({ marker: 'ring', label: 'Start', valueHtml: `<div class="ui-field-value truncate">${startName}</div>`, attrs: { 'data-action': 'focus-field', 'data-field': 'start' } })}
+                <div><div class="ui-field-label pl-8">Destination</div>${searchBox}</div>
               `}
             </div>
+
+            ${editingStart ? uiRow({ icon: 'locate-fixed', title: 'Use current location', subtitle: state.userLoc.name, chevron: false, attrs: { 'data-action': 'use-current-loc' } }) : ''}
+
+            ${!editingStart && starredPlaces.length ? `
+              <div>
+                ${uiSection('Starred places')}
+                <div class="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4" style="scrollbar-width:none">
+                  ${starredPlaces.map(p => {
+                    const m = walkMinutes(haversineMiles(state.userLoc.lat, state.userLoc.lng, p.lat, p.lng));
+                    return `<button type="button" data-action="pick-place" data-id="${p.id}" class="ui-pill-btn shrink-0" style="border-color:var(--border-line)">${uiStar(true, 'w-4 h-4')}<span>${p.name}</span><span class="font-normal text-[13px] text-[#6E6E7A]">${m} min</span></button>`;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div>
+              ${uiSection(q ? 'Suggestions' : 'Recent & nearby')}
+              ${candidates.length ? `
+                <div class="bg-white rounded-[14px] overflow-hidden">
+                  ${candidates.map((p, i) => `
+                    <div class="flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-[#FAF9FC] ${i ? 'border-t border-[#F0F0F4]' : ''}" data-action="select-search-place" data-id="${p.id}">
+                      <div class="ui-icon" style="width:36px;height:36px">${ic(p.isStop ? 'bus-front' : 'map-pin')}</div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-[15px] font-semibold text-[#1C1C24] truncate">${p.name}</div>
+                        <div class="ui-sub truncate">${p.isStop ? p.subtitle : `Place${p.starred ? ' · Starred' : ''} · ${p.dist.toFixed(1)} mi`}</div>
+                      </div>
+                      <span class="ui-tag">${p.isStop ? 'Stop' : 'Place'}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="ui-card ui-sub text-center">No campus places match "${state.searchQuery}". Try "Tech", "SPAC", "Main Library", or an Evanston address.</div>
+              `}
+            </div>
+
+            ${addrMatches}
           </div>
         `;
       }
@@ -2108,95 +2136,39 @@
         const startObj = state.trip.start || state.userLoc;
         const destObj = state.trip.destination || PLACES[0];
         const isStarred = state.starredPlaces.has(destObj.id);
+        const startLabel = state.trip.start ? (startObj.shortName || startObj.name) : 'Current location';
 
         return `
-          <div class="p-4 pb-6">
-            <div class="flex items-center gap-2 mb-3">
-              <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424]">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-              </button>
-              <h2 class="text-base font-bold text-[#181424]">Trip options</h2>
+          <div class="ui-sheet-pad">
+            <!-- Trip card -->
+            <div class="ui-card flex items-center gap-3">
+              <div class="flex-1 min-w-0 flex flex-col gap-2.5">
+                ${uiField({ marker: 'ring', label: 'Start', valueHtml: `<div class="ui-field-value truncate">${startLabel}</div>`, attrs: { 'data-action': 'open-search-start' } })}
+                <div class="ui-divider"></div>
+                ${uiField({
+                  marker: 'dot', label: 'Destination',
+                  valueHtml: `<div class="ui-field-value truncate">${destObj.name}</div>`,
+                  attrs: { 'data-action': 'open-search' },
+                  trailing: `<button type="button" data-action="star-place" data-id="${destObj.id}" class="ui-round-btn ${isStarred ? 'brand' : ''}" style="width:28px;height:28px" title="${isStarred ? 'Unstar' : 'Star'} destination">${uiStar(isStarred, 'w-4 h-4')}</button>`
+                })}
+              </div>
+              <button type="button" data-action="swap-trip" class="ui-round-btn" style="width:36px;height:36px" title="Swap start and destination">${ic('arrow-up-down', 'w-[18px] h-[18px]')}</button>
             </div>
 
-            <!-- Start / Destination Summary Card (Prototype v2 Screens 3-4) -->
-            <div class="p-3.5 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] mb-4 flex items-center gap-2">
-              <div class="flex-1 min-w-0 space-y-2">
-                <button type="button" data-action="open-search-start" class="w-full flex items-center gap-2 text-left">
-                  <span class="w-2.5 h-2.5 rounded-full bg-[#4E2A84] shrink-0"></span>
-                  <div class="min-w-0">
-                    <div class="text-[10px] font-bold uppercase text-gray-400">Start</div>
-                    <div class="text-xs font-bold text-[#181424] truncate">${startObj.shortName || startObj.name}</div>
-                  </div>
-                </button>
-                <div class="h-px bg-[#E6E2F0]"></div>
-                <button type="button" data-action="open-search" class="w-full flex items-center gap-2 text-left">
-                  <span class="w-2.5 h-2.5 rounded-full border-2 border-[#4E2A84] bg-white shrink-0"></span>
-                  <div class="min-w-0">
-                    <div class="text-[10px] font-bold uppercase text-gray-400">Destination</div>
-                    <div class="text-xs font-bold text-[#181424] truncate">${destObj.name}</div>
-                  </div>
-                </button>
-              </div>
-              <div class="flex flex-col gap-1.5 shrink-0">
-                <button type="button" data-action="star-place" data-id="${destObj.id}" class="w-8 h-8 rounded-full bg-white border border-[#E6E2F0] flex items-center justify-center hover:border-[#4E2A84] transition" title="Star destination">
-                  <i data-lucide="star" class="w-4 h-4 ${isStarred ? 'fill-amber-400 text-amber-500' : 'text-gray-400'}"></i>
-                </button>
-                <button type="button" data-action="swap-trip" class="w-8 h-8 rounded-full bg-white border border-[#E6E2F0] flex items-center justify-center hover:border-[#4E2A84] text-gray-600 transition" title="Swap start and destination">
-                  <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
-                </button>
+            <div>
+              ${uiSection('Routes', 'Fastest first')}
+              <div class="ui-stack">
+                ${state.trip.options.map((opt, idx) => uiRow({
+                  icon: opt.type === 'walk' ? 'footprints' : 'bus-front',
+                  title: `${tripOptTitle(opt)}${opt.fasterBadge ? ` <span class="ui-tag align-middle ml-1" style="background:var(--brand-purple-light);color:var(--brand-purple)">${opt.fasterBadge}</span>` : ''}`,
+                  subtitle: opt.subtitle,
+                  time: `${opt.totalMin} min`,
+                  attrs: { 'data-action': 'open-directions', 'data-idx': idx }
+                })).join('')}
               </div>
             </div>
 
-            <!-- ROUTES (Fastest first) -->
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Routes</span>
-              <span class="text-[11px] font-medium text-gray-400">Fastest first</span>
-            </div>
-
-            <div class="space-y-2 mb-4">
-              ${state.trip.options.map((opt, idx) => {
-                const selected = idx === state.trip.selectedOptionIdx;
-                const iconName = opt.type === 'walk' ? 'footprints' : 'bus';
-                return `
-                  <div class="p-3 rounded-2xl border transition cursor-pointer ${selected ? 'bg-[#F3EFFA] border-[#4E2A84] shadow-sm' : 'bg-white border-[#E6E2F0] hover:border-[#4E2A84]'}" data-action="select-trip-option" data-idx="${idx}">
-                    <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${selected ? 'bg-[#4E2A84] text-white' : 'bg-[#F3EFFA] text-[#4E2A84]'}">
-                        <i data-lucide="${iconName}" class="w-4 h-4"></i>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                          <span class="text-sm font-bold text-[#181424]">${opt.title}</span>
-                          ${opt.fasterBadge ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">${opt.fasterBadge}</span>` : ''}
-                        </div>
-                        <div class="text-xs text-gray-500 truncate">${opt.subtitle}</div>
-                      </div>
-                      <div class="text-right shrink-0">
-                        <div class="text-sm font-extrabold text-[#4E2A84]">${opt.totalMin} min</div>
-                      </div>
-                      <button type="button" data-action="open-directions" data-idx="${idx}" class="px-2.5 py-1.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white text-[11px] font-bold transition shrink-0">
-                        Go
-                      </button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-
-            <!-- Signature SafeRide A In-App Card (exact match to Prototype v2) -->
-            <div class="p-4 rounded-2xl bg-[#4E2A84] text-white shadow-md">
-              <div class="flex items-center gap-3 mb-3">
-                <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-                  <i data-lucide="car-front" class="w-5 h-5 text-white"></i>
-                </div>
-                <div>
-                  <div class="text-sm font-bold">Take a SafeRide?</div>
-                  <div class="text-xs text-purple-100/90">Book a ride right here in NU Transit</div>
-                </div>
-              </div>
-              <button type="button" data-action="open-saferide-trip" class="w-full py-2.5 rounded-xl bg-white hover:bg-purple-50 text-[#4E2A84] font-bold text-xs transition shadow-sm">
-                Schedule a SafeRide
-              </button>
-            </div>
+            ${uiSafeRideBanner('Take a SafeRide?', 'Book a ride right here in NU Transit', 'Schedule a SafeRide', 'open-saferide-trip')}
           </div>
         `;
       }
@@ -2210,69 +2182,57 @@
         const ride = state.busRide;
         const onThisBus = ride.active && ride.routeId === opt.routeId;
         const finishedBus = ride.completed && ride.routeId === opt.routeId;
+        const started = activeIdx > 0 || ride.active || ride.completed || state.walkAnim.active;
+        const isLast = activeIdx >= opt.steps.length - 1;
 
         let liveBusCard = '';
         if (state.walkAnim.active) {
           const pct = Math.min(100, Math.round(state.walkAnim.progress * 100));
           const rem = Math.max(1, Math.ceil((1 - state.walkAnim.progress) * state.walkAnim.totalMin));
           liveBusCard = `
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 mb-3.5">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-xs font-extrabold text-emerald-900">🚶 Walking to ${state.walkAnim.destName}</span>
-                <span id="live-walk-eta" class="text-[11px] font-bold text-emerald-700">${rem} min left</span>
+            <div class="ui-card flex flex-col gap-2.5" style="background:var(--brand-purple-light)">
+              <div class="flex items-center gap-3">
+                ${ic('footprints', 'w-[22px] h-[22px] text-[#4E2A84] shrink-0')}
+                <div class="flex-1 min-w-0">
+                  <div class="text-[16px] font-semibold text-[#1C1C24] truncate">Walking to ${state.walkAnim.destName}</div>
+                  <div class="ui-sub"><span id="live-walk-eta">${rem} min left</span></div>
+                </div>
               </div>
-              <div class="w-full h-2 rounded-full bg-emerald-200 overflow-hidden mb-2.5">
-                <div id="live-walk-bar" class="h-full bg-emerald-600" style="width:${pct}%"></div>
-              </div>
-              <button type="button" data-action="finish-trip" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
-                Fast-Forward Final Walk → Arrive
-              </button>
-            </div>
-          `;
+              <div class="w-full h-1.5 rounded-full bg-white overflow-hidden"><div id="live-walk-bar" class="h-full bg-[#4E2A84]" style="width:${pct}%"></div></div>
+              <button type="button" data-action="finish-trip" class="ui-saferide-btn" style="background:#fff">Skip ahead → Arrive</button>
+            </div>`;
         } else if (isTransit && finishedBus) {
           const alightStop = getStopById(opt.alightStopId);
           liveBusCard = `
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 mb-3.5">
-              <div class="flex items-center gap-2 mb-1">
-                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px] font-bold">✓</span>
-                <span class="text-xs font-extrabold text-emerald-900">Exited at ${alightStop ? alightStop.name : 'your stop'}</span>
+            <div class="ui-card flex flex-col gap-2.5" style="background:var(--brand-purple-light)">
+              <div class="flex items-center gap-3">
+                <div class="ui-icon solid" style="width:32px;height:32px">${ic('check')}</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[16px] font-semibold text-[#1C1C24] truncate">Exited at ${alightStop ? alightStop.name : 'your stop'}</div>
+                  <div class="ui-sub">Final walk to ${destObj.name}</div>
+                </div>
               </div>
-              <div class="text-xs text-emerald-800/90 mb-2.5">Ready for the final walk to <strong>${destObj.name}</strong>.</div>
-              <button type="button" data-action="finish-trip" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-sm">
-                Walk
-              </button>
-            </div>
-          `;
+              <button type="button" data-action="finish-trip" class="ui-btn-primary" style="padding:11px;font-size:14px">Walk</button>
+            </div>`;
         } else if (isTransit && !onThisBus) {
           const boardStop = getStopById(opt.boardStopId);
           const distToBoard = boardStop ? haversineMiles(state.userLoc.lat, state.userLoc.lng, boardStop.lat, boardStop.lng) : 0;
           const atStation = distToBoard <= 0.12;
           liveBusCard = `
-            <div class="p-3.5 rounded-2xl bg-[#F3EFFA] border border-[#DDD4F2] mb-3.5">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                  <span class="text-xs font-extrabold text-[#181424] truncate">${atStation ? `At ${boardStop.name} · Auto-board ready` : `Walk to ${boardStop ? boardStop.name : 'stop'}`}</span>
+            <div class="ui-card flex flex-col gap-2.5" style="background:var(--brand-purple-light)">
+              <div class="flex items-center gap-3">
+                ${ic('bus-front', 'w-[22px] h-[22px] text-[#4E2A84] shrink-0')}
+                <div class="flex-1 min-w-0">
+                  <div class="text-[16px] font-semibold text-[#1C1C24]">Bus #${liveWait.busNum} in <span id="live-wait-eta">${liveWait.etaMin} min</span></div>
+                  <div class="ui-sub truncate">${atStation ? `You're at ${boardStop.name} — boarding automatically` : `Board at ${boardStop ? boardStop.name : 'stop'}`}</div>
                 </div>
-                <span id="live-wait-delay">${delayBadgeHtml(liveWait.delayMin, liveWait.delayStatus)}</span>
-              </div>
-              <div class="text-xs text-gray-600 mb-2.5">
-                Bus #${liveWait.busNum} arriving in <strong id="live-wait-eta" class="text-[#4E2A84]">${liveWait.etaMin} min</strong>.
-                ${atStation ? 'Will auto-board when the bus pulls up!' : 'Head to the station to auto-board, or board now.'}
+                <span id="live-wait-delay" class="shrink-0">${delayBadgeHtml(liveWait.delayMin, liveWait.delayStatus)}</span>
               </div>
               <div class="flex gap-2">
-                ${!atStation ? `
-                  <button type="button" data-action="walk-to-station" class="px-3 py-2.5 rounded-xl bg-white border border-[#DDD4F2] hover:border-[#4E2A84] text-[#4E2A84] font-bold text-xs transition shrink-0">
-                    Go to Station
-                  </button>
-                ` : ''}
-                <button type="button" data-action="board-bus" class="flex-1 py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
-                  <i data-lucide="bus" class="w-4 h-4"></i>
-                  <span>Board Bus Now</span>
-                </button>
+                ${!atStation ? `<button type="button" data-action="walk-to-station" class="ui-saferide-btn flex-1" style="border:1.5px solid var(--border-line)">Go to stop</button>` : ''}
+                <button type="button" data-action="board-bus" class="ui-btn-primary flex-1" style="padding:10px;font-size:14px">Board now</button>
               </div>
-            </div>
-          `;
+            </div>`;
         } else if (onThisBus) {
           const curStop = getStopById(ride.stopIds[ride.currentStopIdx]);
           const nextStop = getStopById(ride.stopIds[Math.min(ride.currentStopIdx + 1, ride.stopIds.length - 1)]);
@@ -2281,82 +2241,61 @@
           const pct = Math.min(100, Math.round(((ride.currentStopIdx + ride.segmentProgress) / Math.max(1, ride.stopIds.length - 1)) * 100));
           const getReady = stopsLeft === 1;
           liveBusCard = `
-            <div class="p-3.5 rounded-2xl ${getReady ? 'bg-amber-50 border-amber-300' : 'bg-[#4E2A84] border-[#4E2A84]'} border mb-3.5 ${getReady ? 'text-[#181424]' : 'text-white'} shadow-md">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider ${getReady ? 'text-amber-700' : 'text-purple-200'}">
-                  ${getReady ? '🔔 Get Ready — Your Stop is Next!' : `On Board · ${ride.routeName}`}
-                </span>
-                <span id="live-ride-clock" class="text-[11px] font-bold ${getReady ? 'text-amber-800' : 'text-white'}">${formatClockTime(state.simMinutesOfDay)} · ${stopsLeft} stop${stopsLeft === 1 ? '' : 's'} left</span>
-              </div>
-              <div id="live-ride-next" class="text-sm font-extrabold mb-0.5">Next Stop: ${nextStop ? nextStop.name : 'Arriving'}</div>
-              <div id="live-ride-sub" class="text-[11px] ${getReady ? 'text-amber-900/80' : 'text-purple-200'} mb-2.5">Passing ${curStop ? curStop.name : ''} → Exit at ${alightStop ? alightStop.name : ''}</div>
-              <div class="w-full h-2 rounded-full ${getReady ? 'bg-amber-200' : 'bg-white/20'} overflow-hidden mb-2.5">
-                <div id="live-ride-bar" class="h-full ${getReady ? 'bg-amber-600' : 'bg-white'}" style="width:${pct}%"></div>
-              </div>
+            <div class="ui-card flex flex-col gap-2" style="background:${getReady ? '#FFF6E5' : 'var(--brand-purple)'};color:${getReady ? '#1C1C24' : '#fff'}">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] ${getReady ? 'text-amber-800' : 'text-purple-200'}">Tip: Use the ${state.simSpeed}× speed slider above to fast-forward</span>
-                <button type="button" data-action="exit-bus" class="px-3 py-1 rounded-lg ${getReady ? 'bg-[#4E2A84] text-white' : 'bg-white text-[#4E2A84]'} text-[11px] font-bold shrink-0">
-                  Exit Bus
-                </button>
+                <span class="text-[12px] font-semibold uppercase ${getReady ? 'text-[#9A5B00]' : 'opacity-80'}">${getReady ? 'Get ready — your stop is next' : `On board · ${ride.routeName}`}</span>
+                <span id="live-ride-clock" class="text-[12px] font-semibold ${getReady ? '' : 'opacity-90'}">${formatClockTime(state.simMinutesOfDay)} · ${stopsLeft} stop${stopsLeft === 1 ? '' : 's'} left</span>
               </div>
-            </div>
-          `;
+              <div id="live-ride-next" class="text-[17px] font-semibold">Next stop: ${nextStop ? nextStop.name : 'Arriving'}</div>
+              <div id="live-ride-sub" class="text-[13px] ${getReady ? 'text-[#6E6E7A]' : 'opacity-80'}">Passing ${curStop ? curStop.name : ''} → Exit at ${alightStop ? alightStop.name : ''}</div>
+              <div class="w-full h-1.5 rounded-full ${getReady ? 'bg-[#F5DDB0]' : 'bg-white/25'} overflow-hidden"><div id="live-ride-bar" class="h-full ${getReady ? 'bg-[#C77700]' : 'bg-white'}" style="width:${pct}%"></div></div>
+              <button type="button" data-action="exit-bus" class="${getReady ? 'ui-btn-primary' : 'ui-saferide-btn'}" style="padding:10px;font-size:14px">Exit bus</button>
+            </div>`;
         }
 
+        const stepIcon = (step) => step.final ? 'flag' : (step.icon === 'bus' || step.icon === 'arrow-down-circle') ? 'bus-front' : 'footprints';
+        const arriveAt = formatClockTime(state.simMinutesOfDay + opt.totalMin);
+        const headerBtnLabel = !started ? 'Start' : isLast ? 'Done' : 'Next';
+
         return `
-          <div class="p-4 pb-6">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2 min-w-0">
-                <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424] shrink-0">
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <div class="min-w-0">
-                  <h2 class="text-base font-bold text-[#181424] truncate">${opt.title}</h2>
-                  <p class="text-xs text-gray-500 truncate">To ${destObj.name}</p>
-                </div>
+          <div class="ui-sheet-pad">
+            <div class="flex items-center gap-3">
+              <div class="flex-1 min-w-0">
+                <h2 class="ui-h2 truncate">${opt.totalMin} min · ${tripOptTitle(opt)}</h2>
+                <p class="ui-sub truncate mt-0.5">To ${destObj.name} · arrive ${arriveAt}</p>
               </div>
-              <span class="px-3 py-1 rounded-full bg-[#4E2A84] text-white text-xs font-extrabold shrink-0">${opt.totalMin} min</span>
+              <button type="button" data-action="next-step" class="ui-pill-btn solid shrink-0">${headerBtnLabel}</button>
             </div>
 
             ${liveBusCard}
 
-            <!-- Step-by-Step Timeline (matching Directions — step by step.jpg) -->
-            <div class="p-3.5 rounded-2xl bg-white border border-[#E6E2F0] mb-4">
-              <div class="space-y-4">
+            <div class="ui-card ui-timeline" style="padding:14px 12px">
+              <div class="flex flex-col">
                 ${opt.steps.map((step, i) => {
                   const done = i < activeIdx;
-                  const current = i === activeIdx;
+                  const current = i === activeIdx && started;
+                  const last = i === opt.steps.length - 1;
                   return `
-                    <div class="flex items-start gap-3 cursor-pointer" data-action="set-step" data-idx="${i}">
-                      <div class="flex flex-col items-center">
-                        <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-700' : current ? 'bg-[#4E2A84] text-white shadow-sm' : 'bg-[#F3EFFA] text-[#4E2A84]'}">
-                          <i data-lucide="${done ? 'check' : step.icon}" class="w-3.5 h-3.5"></i>
+                    <div class="flex items-stretch gap-3 cursor-pointer" data-action="set-step" data-idx="${i}">
+                      <div class="flex flex-col items-center shrink-0" style="width:28px">
+                        <div class="w-7 h-7 rounded-full flex items-center justify-center ${last || current ? 'bg-[#4E2A84] text-white' : 'bg-[#ECE8F4] text-[#4E2A84]'}">
+                          ${ic(done ? 'check' : stepIcon(step), 'w-4 h-4')}
                         </div>
-                        ${i < opt.steps.length - 1 ? `<div class="w-0.5 h-7 mt-1 ${done ? 'bg-emerald-300' : 'bg-[#E6E2F0]'}"></div>` : ''}
+                        ${!last ? `<div class="flex-1 w-0.5 my-1 bg-[#4E2A84] ${done ? '' : 'opacity-90'}" style="min-height:14px"></div>` : ''}
                       </div>
-                      <div class="flex-1 min-w-0 pt-0.5">
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="text-xs font-bold ${current ? 'text-[#4E2A84]' : 'text-[#181424]'}">${step.title}</span>
-                          <span class="text-[11px] font-semibold text-gray-400 shrink-0">${step.time}</span>
+                      <div class="flex-1 min-w-0 ${last ? '' : 'pb-4'}">
+                        <div class="flex items-start justify-between gap-2">
+                          <span class="text-[15px] font-semibold leading-snug ${current ? 'text-[#4E2A84]' : done ? 'text-[#6E6E7A]' : 'text-[#1C1C24]'}">${step.title}</span>
+                          ${!last ? `<span class="text-[13px] font-semibold text-[#6E6E7A] shrink-0 pt-0.5">${step.time}</span>` : ''}
                         </div>
-                        <div class="text-xs text-gray-500 mt-0.5">${step.detail}</div>
-                        ${step.live ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Live GPS</span>` : ''}
+                        <div class="ui-sub mt-0.5">${last ? `Around ${arriveAt}` : step.detail}</div>
                       </div>
-                    </div>
-                  `;
+                    </div>`;
                 }).join('')}
               </div>
             </div>
 
-            <!-- Interactive Navigation Controls -->
-            <div class="flex gap-2">
-              <button type="button" data-action="next-step" class="flex-1 py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition">
-                ${activeIdx < opt.steps.length - 1 ? 'Next Step →' : 'Arrived! Back to Home'}
-              </button>
-              <button type="button" data-action="open-saferide-trip" class="px-3.5 py-2.5 rounded-xl bg-[#F3EFFA] hover:bg-[#E7DFF7] text-[#4E2A84] font-bold text-xs transition">
-                Switch to SafeRide
-              </button>
-            </div>
+            ${safeRideOpenNow() ? `<button type="button" data-action="open-saferide-trip" class="ui-btn-secondary" style="font-size:15px">${ic('car-front', 'w-[18px] h-[18px] inline -mt-0.5 mr-1.5 text-[#4E2A84]')}Take a SafeRide instead</button>` : ''}
           </div>
         `;
       }
@@ -2366,76 +2305,52 @@
         const isStarred = state.starredStops.has(stop.id);
         const dist = haversineMiles(state.userLoc.lat, state.userLoc.lng, stop.lat, stop.lng);
         const allDeps = getNextDeparturesForStop(stop.id);
-        const filteredDeps = state.stopLineFilter === 'all'
-          ? allDeps
-          : allDeps.filter(d => d.routeId === state.stopLineFilter);
+        const filteredDeps = state.stopLineFilter === 'all' ? allDeps : allDeps.filter(d => d.routeId === state.stopLineFilter);
+        const chipName = (id) => id === 'intercampus' ? 'Intercampus' : id === 'loop' ? 'Campus Loop' : 'CTA 201';
 
         return `
-          <div class="p-4 pb-6">
-            <!-- Header (matching Screens 10-14 of Prototype v2) -->
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424] shrink-0 mt-0.5">
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <div class="min-w-0">
-                  <h2 class="text-base font-extrabold text-[#181424] leading-tight">${stop.name}</h2>
-                  <p class="text-xs text-gray-500 mt-0.5">${stop.subtitle} · ${walkMinutes(dist)} min walk</p>
-                </div>
+          <div class="ui-sheet-pad">
+            <div class="flex items-start gap-3">
+              <div class="flex-1 min-w-0">
+                <h2 class="ui-h1">${stop.name}</h2>
+                <p class="ui-sub mt-0.5">Stop · ${stop.subtitle} · ${walkMinutes(dist)} min walk</p>
               </div>
-              <button type="button" data-action="star-stop" data-id="${stop.id}" class="w-9 h-9 rounded-full bg-[#F3EFFA] hover:bg-[#E7DFF7] flex items-center justify-center shrink-0 transition" title="Star stop">
-                <i data-lucide="star" class="w-4 h-4 ${isStarred ? 'fill-amber-400 text-amber-500' : 'text-[#4E2A84]'}"></i>
-              </button>
+              <button type="button" data-action="star-stop" data-id="${stop.id}" class="ui-round-btn brand" title="${isStarred ? 'Unstar' : 'Star'} stop">${uiStar(isStarred, 'w-[18px] h-[18px]')}</button>
             </div>
 
-            <!-- Route Filter Pills -->
-            <div class="flex items-center gap-1.5 flex-wrap mb-4">
-              <button type="button" data-action="filter-stop-line" data-line="all" class="px-3 py-1 rounded-full text-xs font-bold transition ${state.stopLineFilter === 'all' ? 'bg-[#4E2A84] text-white' : 'bg-[#F3EFFA] text-[#4E2A84]'}">All lines</button>
-              ${stop.lines.map(lineId => {
-                const r = ROUTES[lineId];
-                const active = state.stopLineFilter === lineId;
-                return `
-                  <button type="button" data-action="filter-stop-line" data-line="${lineId}" class="px-3 py-1 rounded-full text-xs font-bold transition ${active ? 'text-white' : 'bg-[#F3EFFA] text-[#4E2A84]'}" style="${active ? `background:${r.color}` : ''}">${r.name}</button>
-                `;
-              }).join('')}
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[14px] text-[#6E6E7A]">Served by</span>
+              ${stop.lines.map(lineId => `<button type="button" data-action="filter-stop-line" data-line="${state.stopLineFilter === lineId ? 'all' : lineId}" class="ui-chip ${state.stopLineFilter === lineId ? 'active' : ''}">${chipName(lineId)}</button>`).join('')}
             </div>
 
-            <!-- Departures List -->
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Next Departures</span>
-              <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Live updates</span>
+            <div>
+              ${uiSection('Arrivals', 'Live · updated just now')}
+              <div class="bg-white rounded-[14px] overflow-hidden">
+                ${filteredDeps.map((d, i) => {
+                  const hw = routeHeadway(d.routeId);
+                  return `
+                    <div class="flex items-center gap-3 px-3.5 py-2.5 cursor-pointer hover:bg-[#FAF9FC] ${i ? 'border-t border-[#F0F0F4]' : ''}" data-action="open-line" data-id="${d.routeId}">
+                      <div class="ui-icon">${ic('bus-front')}</div>
+                      <div class="flex-1 min-w-0">
+                        <div class="ui-title truncate">${d.routeName}</div>
+                        <div class="ui-sub truncate">${stripDirLabel(d.direction)}${d.live && d.delayMin ? ` · <span class="text-[#B45309]">${d.delayMin} min late</span>` : ''}</div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        ${d.inactive
+                          ? `<div class="text-[15px] font-semibold text-[#6E6E7A]">Off</div><div class="ui-sub" style="font-size:12px">from ${d.clockTime}</div>`
+                          : `<div class="text-[17px] font-bold text-[#4E2A84]">${d.etaMin} min</div><div class="ui-sub" style="font-size:12px">then ${d.etaMin + hw}, ${d.etaMin + hw * 2} min</div>`}
+                      </div>
+                      ${ic('chevron-right', 'ui-chev')}
+                    </div>`;
+                }).join('')}
+              </div>
             </div>
 
-            <div class="space-y-2 mb-4">
-              ${filteredDeps.map(d => `
-                <button type="button" data-action="open-line" data-id="${d.routeId}" class="w-full p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 text-left">
-                  <div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-extrabold text-xs shrink-0" style="background:${d.color}">${d.shortName}</div>
-                  <div class="flex-1 min-w-0">
-                    <div class="text-sm font-bold text-[#181424] truncate">${d.routeName}</div>
-                    <div class="text-xs text-gray-500 truncate">${d.direction}</div>
-                    ${d.live ? `<div class="mt-1">${delayBadgeHtml(d.delayMin, d.delayStatus)}</div>` : ''}
-                  </div>
-                  <div class="text-right shrink-0">
-                    ${d.inactive
-                      ? `<div class="text-xs font-bold text-gray-400">Off hours</div><div class="text-[10px] text-gray-400">Next ${d.clockTime}</div>`
-                      : `<div class="text-sm font-extrabold" style="color:${d.color}">${d.etaMin} min</div><div class="text-[10px] font-semibold ${d.live ? 'text-emerald-600' : 'text-gray-400'}">${d.clockTime}</div>`
-                    }
-                  </div>
-                  <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
-                </button>
-              `).join('')}
-            </div>
-
-            <!-- Action buttons (matching bottom of Screens 10-14) -->
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-action="directions-to-stop" data-id="${stop.id}" class="py-2.5 px-3 rounded-xl bg-[#F4F3F8] hover:bg-[#EAE5F5] text-[#181424] text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="navigation" class="w-3.5 h-3.5 text-[#4E2A84]"></i>
-                Walk to stop
-              </button>
-              <button type="button" data-action="saferide-from-stop" data-id="${stop.id}" class="py-2.5 px-3 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                SafeRide here
-              </button>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" data-action="notify-me" class="ui-pill-btn">${ic('bell')}Notify me</button>
+              <button type="button" data-action="report-problem" class="ui-pill-btn">${ic('triangle-alert')}Report a problem</button>
+              <button type="button" data-action="directions-to-stop" data-id="${stop.id}" class="ui-pill-btn">${ic('footprints')}Walk here</button>
+              ${safeRideOpenNow() ? `<button type="button" data-action="saferide-from-stop" data-id="${stop.id}" class="ui-pill-btn brand">${ic('car-front')}SafeRide from here</button>` : ''}
             </div>
           </div>
         `;
@@ -2444,74 +2359,78 @@
       function renderLineDetailView() {
         const route = ROUTES[state.selectedLineId] || ROUTES.intercampus;
         const dir = route.directions[state.selectedLineDir] || route.directions[0];
-        const buses = state.vehicles.filter(v => v.routeId === route.id);
-        const firstStop = getStopById(dir.stops[0]);
-        const nextStopEta = firstStop ? getLiveEtaToStop(route.id, firstStop.id) : 3;
+        const isStarred = state.starredRoutes.has(route.id);
+        const active = isRouteActiveAt(route.id, state.simMinutesOfDay);
+        const lastStop = getStopById(dir.stops[dir.stops.length - 1]);
+        const nearest = findNearestStop(state.userLoc.lat, state.userLoc.lng, route.id);
+        const nearestId = nearest.stop ? nearest.stop.id : null;
+        const nearestEta = nearestId ? getLiveEtaToStop(route.id, nearestId) : 4;
+        const vehicleWord = route.id === 'cta201' ? 'bus' : 'shuttle';
+        const dirShort = stripDirLabel(dir.shortLabel || dir.label.split(' ')[0]);
 
         return `
-          <div class="p-4 pb-6">
-            <!-- Header (matching Screen 5: Line Detail) -->
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424] shrink-0">
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <div class="min-w-0">
-                  <h2 class="text-base font-extrabold text-[#181424] truncate">${route.name}</h2>
-                  <p class="text-xs text-gray-500">${route.badge} · Every ${route.frequencyMin} min</p>
-                </div>
+          <div class="ui-sheet-pad">
+            <div class="flex items-start gap-3">
+              <div class="flex-1 min-w-0">
+                <h2 class="ui-h1 truncate">${route.name}</h2>
+                <p class="ui-sub mt-0.5 truncate">Toward ${lastStop ? lastStop.name : ''}</p>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold text-white shrink-0" style="background:${route.color}">${buses.length} live</span>
+              ${route.directions.length > 1 ? `<button type="button" data-action="set-line-dir" data-idx="${(state.selectedLineDir + 1) % route.directions.length}" class="ui-pill-btn brand shrink-0" title="Switch direction">${ic('arrow-up-down')}${dirShort}</button>` : ''}
             </div>
 
-            <!-- Direction Toggle -->
-            <div class="flex gap-1.5 p-1 rounded-xl bg-[#F4F3F8] mb-3">
-              ${route.directions.map((d, i) => `
-                <button type="button" data-action="set-line-dir" data-idx="${i}" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold transition truncate ${state.selectedLineDir === i ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500'}">
-                  ${d.shortLabel || d.label.split(' ')[0]}
-                </button>
-              `).join('')}
+            <div class="flex gap-2 overflow-x-auto -mx-4 px-4" style="scrollbar-width:none">
+              <button type="button" data-action="star-route" data-id="${route.id}" class="ui-pill-btn ${isStarred ? 'brand' : ''}">${uiStar(isStarred)}${isStarred ? 'Starred' : 'Star route'}</button>
+              <button type="button" data-action="notify-me" class="ui-pill-btn">${ic('bell')}Notify me</button>
+              <button type="button" data-action="report-problem" class="ui-pill-btn">${ic('triangle-alert')}Report a problem</button>
             </div>
 
-            <!-- Live Bus Status Banner -->
-            <div class="p-3 rounded-2xl bg-[#F3EFFA] border border-[#E2D8F5] mb-4 flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-extrabold shrink-0" style="background:${route.color}">${route.shortName}</div>
-              <div class="text-xs">
-                <div class="font-bold text-[#4E2A84]">Bus #${buses[0] ? buses[0].busNum : '402'} active on route</div>
-                <div class="text-gray-600">${dir.label} · Next stop in ${nextStopEta} min</div>
-              </div>
+            <div class="flex items-center gap-3 px-3.5 py-3 rounded-[12px]" style="background:var(--brand-purple-light)">
+              ${ic('bus-front', 'w-5 h-5 text-[#4E2A84] shrink-0')}
+              <span class="text-[15px] font-medium text-[#1C1C24]">${active
+                ? `Next ${vehicleWord} in ${nearestEta} min at ${nearest.stop ? nearest.stop.name : 'your stop'}`
+                : `Not running now · ${TIMETABLES[route.id] ? TIMETABLES[route.id].hoursText : ''}`}</span>
             </div>
 
-            <!-- Vertical Stop Timeline -->
-            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Stops along this line</div>
-            <div class="p-3 rounded-2xl bg-white border border-[#E6E2F0] space-y-3">
-              ${dir.stops.map((sid, idx) => {
-                const s = getStopById(sid);
-                if (!s) return '';
-                const eta = getLiveEtaToStop(route.id, sid);
-                const isNext = idx === 1;
-                return `
-                  <div class="flex items-center gap-3 cursor-pointer group" data-action="open-stop" data-id="${s.id}">
-                    <div class="flex flex-col items-center">
-                      <span class="w-3 h-3 rounded-full border-2 ${isNext ? 'bg-[#4E2A84] border-[#4E2A84]' : 'bg-white border-[#4E2A84]'}"></span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-bold text-[#181424] group-hover:text-[#4E2A84] truncate">${s.name}</span>
-                        ${isNext ? `<span class="px-1.5 py-0.5 rounded-full bg-[#4E2A84] text-white text-[9px] font-bold">Next</span>` : ''}
+            <div>
+              ${uiSection('Stops', 'Tap ☆ to star a stop')}
+              <div class="bg-white rounded-[14px] py-1.5 relative">
+                <div class="absolute" style="left:21px;top:0;bottom:0;width:2px;background:var(--brand-purple)"></div>
+                ${dir.stops.map(sid => {
+                  const s = getStopById(sid);
+                  if (!s) return '';
+                  const eta = getLiveEtaToStop(route.id, sid);
+                  const isNearest = sid === nearestId;
+                  const walk = walkMinutes(haversineMiles(state.userLoc.lat, state.userLoc.lng, s.lat, s.lng));
+                  const starred = state.starredStops.has(s.id);
+                  return `
+                    <div class="flex items-center gap-3 pl-[15px] pr-3 py-2 cursor-pointer hover:bg-[#FAF9FC] relative" data-action="open-stop" data-id="${s.id}">
+                      <span class="w-3.5 h-3.5 rounded-full border-[2.5px] border-[#4E2A84] ${isNearest ? 'bg-[#4E2A84]' : 'bg-white'} shrink-0 relative z-[1]"></span>
+                      <div class="flex-1 min-w-0 pl-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <span class="text-[15px] font-medium text-[#1C1C24] truncate">${s.name}</span>
+                          ${isNearest ? '<span class="ui-badge shrink-0">Nearest</span>' : ''}
+                        </div>
+                        <div class="ui-sub truncate">${isNearest ? `${walk} min walk from you` : active ? `Arrives ${formatClockTime(state.simMinutesOfDay + eta)}` : s.subtitle}</div>
                       </div>
-                      <div class="text-[11px] text-gray-400 truncate">${s.subtitle}</div>
-                    </div>
-                    <div class="text-xs font-extrabold shrink-0" style="color:${route.color}">${eta} min</div>
-                    <button type="button" data-action="star-stop" data-id="${s.id}" class="p-1 rounded-full hover:bg-[#F3EFFA]">
-                      <i data-lucide="star" class="w-3.5 h-3.5 ${state.starredStops.has(s.id) ? 'fill-amber-400 text-amber-500' : 'text-gray-300'}"></i>
-                    </button>
-                  </div>
-                `;
-              }).join('')}
+                      <span class="text-[15px] font-semibold text-[#1C1C24] shrink-0">${active ? `${eta} min` : '—'}</span>
+                      <button type="button" data-action="star-stop" data-id="${s.id}" class="p-1 rounded-full hover:bg-[#ECE8F4] shrink-0" title="${starred ? 'Unstar' : 'Star'} stop">${uiStar(starred, 'w-[18px] h-[18px]')}</button>
+                    </div>`;
+                }).join('')}
+              </div>
             </div>
           </div>
         `;
+      }
+
+      // Pickup times for "Later" — only inside SafeRide hours (7 PM – 3 AM), after the current time
+      function getSafeRideLaterSlots() {
+        const now = ((Math.floor(state.simMinutesOfDay) % 1440) + 1440) % 1440;
+        const nowRel = now >= 19 * 60 ? now - 19 * 60 : now + 5 * 60; // minutes since 7 PM
+        const slots = [];
+        for (let rel = 30; rel <= 7.5 * 60; rel += 30) {
+          if (rel >= nowRel + 15) slots.push(formatClockTime(19 * 60 + rel));
+        }
+        return slots;
       }
 
       function renderSafeRideFormView() {
@@ -2521,103 +2440,78 @@
         const pickupValid = isInSafeRideZone(pickup.lat, pickup.lng);
         const dropoffValid = isInSafeRideZone(dropoff.lat, dropoff.lng);
         const bothValid = pickupValid && dropoffValid;
+        const slots = getSafeRideLaterSlots();
+        if (sr.when === 'later' && slots.length && !slots.includes(sr.laterTime)) sr.laterTime = slots[0];
+
+        const addrInput = (field, place, valid) => `
+          <div class="flex items-center gap-2">
+            <input id="sr-${field}-input" type="text" value="${((field === 'pickup' ? sr.pickupQuery : sr.dropoffQuery) || place.name).replace(/"/g, '&quot;')}" placeholder="Any Evanston address" class="ui-input min-w-0 flex-1" />
+            <button type="button" data-action="sr-pick-map" data-field="${field}" class="ui-round-btn ${sr.mapPickMode === field ? 'brand' : ''}" style="width:28px;height:28px" title="Pick ${field} on map">${ic('map-pin', 'w-3.5 h-3.5')}</button>
+          </div>
+          ${!valid ? '<div class="text-[12px] font-medium text-[#DC2626] mt-0.5">Outside the SafeRide zone</div>' : ''}`;
 
         return `
-          <div class="p-4 pb-6">
-            <div class="flex items-center gap-2 mb-3">
-              <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424]">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-              </button>
-              <div>
-                <h2 class="text-base font-extrabold text-[#181424]">Request a SafeRide</h2>
-                <p class="text-[11px] text-gray-500">Anywhere-to-anywhere inside the Evanston zone · 7 PM–3 AM</p>
-              </div>
+          <div class="ui-sheet-pad">
+            <div>
+              <h2 class="ui-h1">Schedule a SafeRide</h2>
+              <p class="ui-sub mt-0.5">Booked right here in NU Transit · runs 7 PM – 3 AM</p>
             </div>
 
             ${sr.mapPickMode ? `
-              <div class="mb-3 p-3 rounded-2xl bg-[#4E2A84] text-white flex items-center justify-between gap-2 shadow-sm">
-                <div class="text-xs font-bold">Tap inside the bright purple zone on the map to set ${sr.mapPickMode === 'pickup' ? 'Pickup' : 'Dropoff'}</div>
-                <button type="button" data-action="sr-cancel-pick" class="px-2.5 py-1 rounded-lg bg-white/20 text-[11px] font-bold shrink-0">Cancel</button>
+              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[12px] bg-[#4E2A84] text-white">
+                <span class="text-[13px] font-medium">Tap inside the zone on the map to set ${sr.mapPickMode === 'pickup' ? 'pickup' : 'drop-off'}</span>
+                <button type="button" data-action="sr-cancel-pick" class="px-2.5 py-1 rounded-lg bg-white/20 text-[12px] font-semibold shrink-0">Cancel</button>
               </div>
             ` : ''}
 
-            <!-- Pickup & Dropoff: Type ANY Evanston address OR Pick on Map -->
-            <div class="p-3.5 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] mb-3.5 space-y-3">
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-[10px] font-bold uppercase text-gray-500">Pickup ${pickupValid ? '✓ In zone' : '⚠ Outside zone'}</label>
-                  <button type="button" data-action="sr-pick-map" data-field="pickup" class="text-[11px] font-bold text-[#4E2A84] hover:underline flex items-center gap-1">
-                    <i data-lucide="map-pin" class="w-3 h-3"></i>Pick on map
-                  </button>
-                </div>
-                <div class="flex gap-1.5">
-                  <input id="sr-pickup-input" type="text" value="${(sr.pickupQuery || pickup.name).replace(/"/g, '&quot;')}" placeholder="Enter any Evanston address..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border ${pickupValid ? 'border-[#E6E2F0]' : 'border-red-400'} text-xs font-semibold text-[#181424] focus:outline-none focus:border-[#4E2A84]" />
-                  <button type="button" data-action="sr-apply-addr" data-field="pickup" class="px-2.5 py-2 rounded-xl bg-[#EAE5F5] hover:bg-[#DDD4F2] text-[#4E2A84] text-[11px] font-bold shrink-0">Set</button>
-                </div>
-              </div>
-
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-[10px] font-bold uppercase text-gray-500">Dropoff ${dropoffValid ? '✓ In zone' : '⚠ Outside zone'}</label>
-                  <button type="button" data-action="sr-pick-map" data-field="dropoff" class="text-[11px] font-bold text-[#4E2A84] hover:underline flex items-center gap-1">
-                    <i data-lucide="map-pin" class="w-3 h-3"></i>Pick on map
-                  </button>
-                </div>
-                <div class="flex gap-1.5">
-                  <input id="sr-dropoff-input" type="text" value="${(sr.dropoffQuery || dropoff.name).replace(/"/g, '&quot;')}" placeholder="Enter any Evanston address..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border ${dropoffValid ? 'border-[#E6E2F0]' : 'border-red-400'} text-xs font-semibold text-[#181424] focus:outline-none focus:border-[#4E2A84]" />
-                  <button type="button" data-action="sr-apply-addr" data-field="dropoff" class="px-2.5 py-2 rounded-xl bg-[#EAE5F5] hover:bg-[#DDD4F2] text-[#4E2A84] text-[11px] font-bold shrink-0">Set</button>
-                </div>
-              </div>
-
-              ${!bothValid ? `
-                <div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-700 font-semibold">
-                  One of your pins is in the shaded out-of-zone area. Pick a spot inside the dashed purple boundary (Central St – South Blvd, Ashland/Green Bay – Lake Michigan).
-                </div>
-              ` : ''}
+            <div class="ui-card flex flex-col gap-2.5">
+              ${uiField({ marker: 'ring', bad: !pickupValid, label: 'Pickup', valueHtml: addrInput('pickup', pickup, pickupValid) })}
+              <div class="ui-divider"></div>
+              ${uiField({ marker: 'dot', bad: !dropoffValid, label: 'Drop-off', valueHtml: addrInput('dropoff', dropoff, dropoffValid) })}
             </div>
 
-            <!-- When: Now vs Later -->
-            <div class="mb-3.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">When</div>
-              <div class="flex gap-1.5 p-1 rounded-xl bg-[#F4F3F8]">
-                <button type="button" data-action="sr-when" data-val="now" class="flex-1 py-2 rounded-lg text-xs font-bold transition ${sr.when === 'now' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500'}">Now (~4 min)</button>
-                <button type="button" data-action="sr-when" data-val="later" class="flex-1 py-2 rounded-lg text-xs font-bold transition ${sr.when === 'later' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500'}">Later</button>
+            <div>
+              ${uiSection('When')}
+              <div class="ui-segment">
+                <button type="button" data-action="sr-when" data-val="now" class="${sr.when === 'now' ? 'active' : ''}">Now</button>
+                <button type="button" data-action="sr-when" data-val="later" class="${sr.when === 'later' ? 'active' : ''}" ${slots.length ? '' : 'disabled title="No later pickups before 3 AM"'}>Later</button>
               </div>
-              ${sr.when === 'later' ? `
-                <select id="sr-later-time" class="mt-2 w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2F0] text-xs font-semibold text-[#181424]">
-                  ${['7:30 PM', '8:30 PM', '9:30 PM', '10:30 PM', '11:00 PM', '12:00 AM', '1:00 AM'].map(t => `<option value="${t}" ${sr.laterTime === t ? 'selected' : ''}>Schedule for ${t}</option>`).join('')}
-                </select>
-              ` : ''}
+            </div>
+            ${sr.when === 'later' && slots.length ? `
+              <select id="sr-later-time" class="w-full px-3.5 py-3 rounded-[12px] bg-white text-[15px] font-medium text-[#1C1C24] border-none outline-none">
+                ${slots.map(t => `<option value="${t}" ${sr.laterTime === t ? 'selected' : ''}>Pickup at ${t}</option>`).join('')}
+              </select>
+            ` : `
+              <div class="flex items-center gap-2">
+                ${ic('clock', 'w-[18px] h-[18px] text-[#4E2A84]')}
+                <span class="text-[14px] font-medium text-[#1C1C24]">Estimated pickup in ~${sr.etaMin || 4} min</span>
+              </div>
+            `}
+
+            <div>
+              ${uiSection('Riders')}
+              <div class="bg-white rounded-[14px]">
+                <div class="flex items-center gap-3 px-3.5 py-2.5">
+                  ${ic('user', 'w-5 h-5 text-[#1C1C24]')}
+                  <span class="flex-1 text-[15px] font-medium text-[#1C1C24]">Riders</span>
+                  <button type="button" data-action="sr-riders" data-delta="-1" class="ui-round-btn" aria-label="Fewer riders">${ic('minus')}</button>
+                  <span class="text-[16px] font-semibold w-4 text-center">${sr.riders}</span>
+                  <button type="button" data-action="sr-riders" data-delta="1" class="ui-round-btn brand" aria-label="More riders">${ic('plus')}</button>
+                </div>
+                <label class="flex items-center gap-3 px-3.5 py-3 border-t border-[#F0F0F4] cursor-pointer">
+                  ${ic('accessibility', 'w-5 h-5 text-[#1C1C24]')}
+                  <span class="flex-1 text-[15px] font-medium text-[#1C1C24]">Wheelchair-accessible van</span>
+                  <input id="sr-accessible" type="checkbox" ${sr.accessible ? 'checked' : ''} class="w-[18px] h-[18px] accent-[#4E2A84]" />
+                </label>
+              </div>
             </div>
 
-            <!-- Riders Stepper & Accessibility -->
-            <div class="p-3.5 rounded-2xl bg-white border border-[#E6E2F0] mb-3.5 space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <i data-lucide="users" class="w-4 h-4 text-[#4E2A84]"></i>
-                  <span class="text-xs font-bold text-[#181424]">Riders</span>
-                </div>
-                <div class="flex items-center gap-2.5">
-                  <button type="button" data-action="sr-riders" data-delta="-1" class="w-7 h-7 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] font-bold text-sm text-[#4E2A84] flex items-center justify-center">−</button>
-                  <span class="text-sm font-extrabold w-4 text-center">${sr.riders}</span>
-                  <button type="button" data-action="sr-riders" data-delta="1" class="w-7 h-7 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] font-bold text-sm text-[#4E2A84] flex items-center justify-center">+</button>
-                </div>
-              </div>
-              <div class="h-px bg-[#F0EDF7]"></div>
-              <label class="flex items-center justify-between cursor-pointer">
-                <div class="flex items-center gap-2">
-                  <i data-lucide="accessibility" class="w-4 h-4 text-[#4E2A84]"></i>
-                  <span class="text-xs font-semibold text-gray-700">Wheelchair-accessible van</span>
-                </div>
-                <input id="sr-accessible" type="checkbox" ${sr.accessible ? 'checked' : ''} class="w-4 h-4 accent-[#4E2A84] rounded" />
-              </label>
-              <div class="h-px bg-[#F0EDF7]"></div>
-              <input id="sr-note" type="text" value="${sr.note.replace(/"/g, '&quot;')}" placeholder="Pickup note (e.g. Waiting by front door)" class="w-full px-3 py-2 rounded-xl bg-[#F4F3F8] text-xs text-[#181424] focus:outline-none focus:ring-2 focus:ring-[#4E2A84]/30" />
-            </div>
+            <label class="ui-card flex items-center gap-2.5 cursor-text">
+              ${ic('pencil-line', 'w-[18px] h-[18px] text-[#6E6E7A] shrink-0')}
+              <input id="sr-note" type="text" value="${sr.note.replace(/"/g, '&quot;')}" placeholder="Add a note for your driver (optional)" class="ui-input" style="font-size:14px" />
+            </label>
 
-            <button type="button" data-action="submit-saferide" ${!bothValid ? 'disabled' : ''} class="w-full py-3 rounded-2xl ${bothValid ? 'bg-[#4E2A84] hover:bg-[#3B1E66]' : 'bg-gray-300 cursor-not-allowed'} text-white font-bold text-sm shadow-md transition">
-              Request SafeRide
-            </button>
+            <button type="button" data-action="submit-saferide" ${!bothValid ? 'disabled' : ''} class="ui-btn-primary">Request SafeRide</button>
           </div>
         `;
       }
@@ -2626,160 +2520,93 @@
         const sr = state.safeRide;
         const pickup = sr.pickup || state.userLoc;
         const dropoff = sr.dropoff || PLACES[0];
+        const pickupName = pickup.id === 'current'
+          ? ((pickup.name.match(/\(([^)]+)\)/) || [])[1] || 'you')
+          : (pickup.shortName || pickup.name);
 
-        // Post-dropoff 5-Star SafeRide Feedback Screen!
+        // Post-dropoff feedback
         if (sr.status === 'completed') {
           const allTags = ['Felt safe', 'Friendly driver', 'Fast pickup', 'Clean van', 'Smooth ride'];
           return `
-            <div class="p-4 pb-6">
-              <div class="text-center mb-4">
-                <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 mx-auto mb-2 flex items-center justify-center">
-                  <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            <div class="ui-sheet-pad">
+              <div class="flex items-center gap-3">
+                <div class="ui-icon solid">${ic('check', 'w-[22px] h-[22px]')}</div>
+                <div class="flex-1 min-w-0">
+                  <h2 class="ui-h1">You've arrived</h2>
+                  <p class="ui-sub mt-0.5 truncate">Dropped off at ${dropoff.name}</p>
                 </div>
-                <h2 class="text-lg font-extrabold text-[#181424]">You've arrived safely!</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Dropped off at <strong>${dropoff.name}</strong></p>
               </div>
-
-              <div class="p-4 rounded-2xl bg-[#FAF8FF] border border-[#E2D8F5] mb-4 text-center">
-                <div class="text-xs font-bold text-[#181424] mb-1">How was your SafeRide with ${sr.driver.name}?</div>
-                <div class="text-[11px] text-gray-500 mb-3">${sr.driver.van} · ${sr.driver.vehicle}</div>
-                <div class="flex items-center justify-center gap-2 mb-3">
-                  ${[1, 2, 3, 4, 5].map(n => `
-                    <button type="button" data-action="sr-rate" data-stars="${n}" class="p-1 transition transform hover:scale-110" aria-label="${n} stars">
-                      <i data-lucide="star" class="w-8 h-8 ${n <= sr.rating ? 'fill-amber-400 text-amber-500' : 'text-gray-300'}"></i>
-                    </button>
-                  `).join('')}
+              <div class="ui-card flex flex-col items-center gap-3 text-center">
+                <div>
+                  <div class="text-[16px] font-semibold text-[#1C1C24]">How was your ride with ${sr.driver.name}?</div>
+                  <div class="ui-sub">${sr.driver.vehicle} · ${sr.driver.plate}</div>
                 </div>
-                <div class="flex flex-wrap justify-center gap-1.5 mb-3">
-                  ${allTags.map(tag => {
-                    const active = sr.feedbackTags.includes(tag);
-                    return `
-                      <button type="button" data-action="sr-toggle-tag" data-tag="${tag}" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-[#4E2A84] text-white' : 'bg-white border border-[#E6E2F0] text-gray-600'}">
-                        ${tag}
-                      </button>
-                    `;
-                  }).join('')}
+                <div class="flex items-center gap-1.5">
+                  ${[1, 2, 3, 4, 5].map(n => `<button type="button" data-action="sr-rate" data-stars="${n}" class="p-1" aria-label="${n} stars">${uiStar(n <= sr.rating, 'w-8 h-8')}</button>`).join('')}
                 </div>
-                <input id="sr-feedback-comment" type="text" value="${(sr.feedbackComment || '').replace(/"/g, '&quot;')}" placeholder="Optional feedback for NU SafeRide..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2F0] text-xs text-[#181424] focus:outline-none focus:border-[#4E2A84]" />
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${allTags.map(tag => `<button type="button" data-action="sr-toggle-tag" data-tag="${tag}" class="ui-chip ${sr.feedbackTags.includes(tag) ? 'active' : ''}" style="font-size:13px;padding:5px 12px">${tag}</button>`).join('')}
+                </div>
+                <input id="sr-feedback-comment" type="text" value="${(sr.feedbackComment || '').replace(/"/g, '&quot;')}" placeholder="Anything else? (optional)" class="w-full px-3 py-2.5 rounded-[10px] bg-[#F6F6F9] text-[14px] text-[#1C1C24] outline-none" />
               </div>
-
-              <button type="button" data-action="sr-submit-feedback" class="w-full py-3 rounded-2xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-sm shadow-md transition mb-2">
-                Submit ${sr.rating}★ Feedback
-              </button>
-              <button type="button" data-action="sr-skip-feedback" class="w-full py-2 rounded-xl text-xs font-semibold text-gray-500 hover:text-gray-800 transition">
-                Skip for now
-              </button>
+              <button type="button" data-action="sr-submit-feedback" class="ui-btn-primary">Submit feedback</button>
+              <button type="button" data-action="sr-skip-feedback" class="ui-btn-secondary">Skip</button>
             </div>
           `;
         }
 
         const statusMap = {
-          matching: { title: 'Finding a SafeRide van...', badge: 'Dispatching', sub: 'Connecting to nearest available NU van', etaText: 'Matching...' },
-          enroute: { title: 'SafeRide requested', badge: 'Driver en route', sub: `${sr.driver.van} is heading to your pickup`, etaText: `Arriving in ${sr.etaMin} min` },
-          arrived: { title: 'Your SafeRide is here!', badge: 'Arrived', sub: `Meet ${sr.driver.name} outside ${pickup.shortName || pickup.name}`, etaText: 'Waiting at pickup' },
-          'in-trip': { title: 'On your way safely', badge: 'In transit', sub: `Heading to ${dropoff.name}`, etaText: `${sr.etaMin} min to dropoff` },
-          completed: { title: 'Arrived safely!', badge: 'Completed', sub: `Dropped off at ${dropoff.name}`, etaText: 'Trip complete' }
+          matching: { title: 'Finding your SafeRide', sub: 'Connecting you to the nearest driver', icon: 'loader', eta: 'Matching…', etaSub: `Pickup at ${pickupName}` },
+          enroute: { title: 'SafeRide requested', sub: 'Your driver is on the way', icon: 'check', eta: `Arriving in ~${sr.etaMin} min`, etaSub: `Wait at your pickup spot near ${pickupName}` },
+          arrived: { title: 'Your SafeRide is here', sub: `Meet ${sr.driver.name} outside`, icon: 'check', eta: 'Driver is waiting', etaSub: `At ${pickupName}` },
+          'in-trip': { title: 'On your way', sub: `Heading to ${dropoff.name}`, icon: 'car-front', eta: `~${sr.etaMin} min to drop-off`, etaSub: `${sr.riders} rider${sr.riders > 1 ? 's' : ''}${sr.accessible ? ' · Accessible van' : ''}` }
         };
         const info = statusMap[sr.status] || statusMap.enroute;
+        const stageBtn = sr.status === 'arrived' ? "I'm in — start ride"
+          : sr.status === 'in-trip' ? 'Skip ahead to drop-off'
+          : 'Skip ahead (driver arrives)';
 
         return `
-          <div class="p-4 pb-6">
-            <!-- Header (matching Screen 7: SafeRide Requested) -->
-            <div class="flex items-center gap-3 mb-3.5">
-              <div class="w-10 h-10 rounded-full bg-[#4E2A84] text-white flex items-center justify-center shrink-0">
-                <i data-lucide="shield-check" class="w-5 h-5"></i>
-              </div>
+          <div class="ui-sheet-pad">
+            <div class="flex items-center gap-3">
+              <div class="ui-icon solid">${ic(info.icon, `w-[22px] h-[22px] ${sr.status === 'matching' ? 'animate-spin' : ''}`)}</div>
               <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2">
-                  <h2 class="text-base font-extrabold text-[#181424] truncate">${info.title}</h2>
-                </div>
-                <p class="text-xs text-gray-500">${info.sub}</p>
+                <h2 class="ui-h1 truncate">${info.title}</h2>
+                <p class="ui-sub mt-0.5 truncate">${info.sub}</p>
               </div>
             </div>
 
-            <!-- Live ETA Lavender Banner -->
-            <div class="p-3.5 rounded-2xl bg-[#F3EFFA] border border-[#E2D8F5] mb-3.5 flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <i data-lucide="clock" class="w-4 h-4 text-[#4E2A84]"></i>
-                <div>
-                  <div class="text-xs font-extrabold text-[#4E2A84]">${info.etaText}</div>
-                  <div class="text-[11px] text-gray-600">${sr.riders} rider${sr.riders > 1 ? 's' : ''}${sr.accessible ? ' · Accessible van' : ''}${sr.when === 'later' ? ` · Scheduled ${sr.laterTime}` : ''}</div>
+            <div class="flex flex-col gap-2.5 p-3.5 rounded-[14px]" style="background:var(--brand-purple-light)">
+              <div class="flex items-center gap-3">
+                ${ic('clock', 'w-[22px] h-[22px] text-[#4E2A84] shrink-0')}
+                <div class="flex-1 min-w-0">
+                  <div class="text-[17px] font-semibold text-[#1C1C24]">${info.eta}</div>
+                  <div class="ui-sub truncate">${info.etaSub}${sr.when === 'later' && sr.status !== 'in-trip' ? ` · scheduled ${sr.laterTime}` : ''}</div>
                 </div>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-white text-[#4E2A84] text-[10px] font-extrabold border border-[#E2D8F5]">${info.badge}</span>
+              ${(sr.status === 'enroute' || sr.status === 'in-trip') ? `<div class="w-full h-1.5 rounded-full bg-white overflow-hidden"><div id="sr-live-bar" class="h-full bg-[#4E2A84]" style="width:${Math.round((sr.progress || 0) * 100)}%"></div></div>` : ''}
             </div>
 
-            <!-- Driver Card -->
-            <div class="p-3.5 rounded-2xl bg-white border border-[#E6E2F0] mb-3.5 flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-[#EAE5F5] text-[#4E2A84] font-extrabold text-sm flex items-center justify-center shrink-0">${sr.driver.name.slice(0,2)}</div>
+            <div class="ui-card flex items-center gap-3">
+              <div class="ui-icon neutral">${ic('user')}</div>
               <div class="flex-1 min-w-0">
-                <div class="text-sm font-bold text-[#181424]">${sr.driver.name} · <span class="text-amber-500">★ ${sr.driver.rating}</span></div>
-                <div class="text-xs text-gray-500 truncate">${sr.driver.van} · ${sr.driver.vehicle}</div>
-                <div class="text-[11px] font-semibold text-[#4E2A84] mt-0.5">Plate: ${sr.driver.plate}</div>
+                <div class="text-[15px] font-semibold text-[#1C1C24] truncate">${sr.driver.name} <span class="font-normal text-[#6E6E7A]">· ★ ${sr.driver.rating}</span></div>
+                <div class="ui-sub truncate">${sr.driver.vehicle} · ${sr.driver.plate}</div>
+                ${sr.messages.length ? `<div class="text-[12px] text-[#4E2A84] truncate mt-0.5">You: "${sr.messages[sr.messages.length - 1]}"</div>` : ''}
               </div>
-              <button type="button" data-action="open-msg-modal" class="w-9 h-9 rounded-full bg-[#F3EFFA] hover:bg-[#E7DFF7] text-[#4E2A84] flex items-center justify-center shrink-0 transition" title="Message driver">
-                <i data-lucide="message-square" class="w-4 h-4"></i>
-              </button>
+              <button type="button" data-action="open-msg-modal" class="ui-round-btn brand" style="width:36px;height:36px" title="Message driver">${ic('message-square')}</button>
             </div>
 
-            <!-- Pickup / Dropoff Summary -->
-            <div class="p-3.5 rounded-2xl bg-white border border-[#E6E2F0] mb-4 space-y-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#4E2A84] shrink-0"></span>
-                <div class="min-w-0">
-                  <div class="text-[10px] font-bold uppercase text-gray-400">Pickup</div>
-                  <div class="text-xs font-bold text-[#181424] truncate">${pickup.name}</div>
-                </div>
-              </div>
-              <div class="h-px bg-[#F0EDF7]"></div>
-              <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full border-2 border-[#4E2A84] bg-white shrink-0"></span>
-                <div class="min-w-0">
-                  <div class="text-[10px] font-bold uppercase text-gray-400">Dropoff</div>
-                  <div class="text-xs font-bold text-[#181424] truncate">${dropoff.name}</div>
-                </div>
-              </div>
-              ${sr.messages.length ? `
-                <div class="pt-2 border-t border-[#F0EDF7]">
-                  <div class="text-[10px] font-bold uppercase text-gray-400 mb-1">Sent to driver</div>
-                  <div class="text-xs text-[#4E2A84] font-medium">"${sr.messages[sr.messages.length - 1]}"</div>
-                </div>
-              ` : ''}
+            <div class="ui-card flex flex-col gap-2.5">
+              ${uiField({ marker: 'ring', label: 'Pickup', valueHtml: `<div class="ui-field-value truncate">${pickup.name}</div>` })}
+              <div class="ui-divider"></div>
+              ${uiField({ marker: 'dot', label: 'Drop-off', valueHtml: `<div class="ui-field-value truncate">${dropoff.name}</div>` })}
             </div>
 
-            ${(sr.status === 'enroute' || sr.status === 'in-trip') ? `
-              <div class="w-full h-2 rounded-full bg-[#EAE5F5] overflow-hidden mb-3">
-                <div id="sr-live-bar" class="h-full bg-[#4E2A84]" style="width:${Math.round((sr.progress || 0) * 100)}%"></div>
-              </div>
-            ` : ''}
-
-            <!-- Action Buttons (Manual board button on arrival — no auto-board!) -->
-            <div class="space-y-2">
-              ${sr.status === 'arrived' ? `
-                <button type="button" data-action="advance-saferide" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition shadow-md">
-                  ✓ I'm in the SafeRide (Board &amp; Start Trip)
-                </button>
-              ` : sr.status === 'enroute' ? `
-                <button type="button" data-action="advance-saferide" class="w-full py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition shadow-sm">
-                  Fast-Forward Wait (Van Arrives) →
-                </button>
-              ` : sr.status === 'in-trip' ? `
-                <button type="button" data-action="advance-saferide" class="w-full py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition shadow-sm">
-                  Fast-Forward to Dropoff →
-                </button>
-              ` : `
-                <button type="button" data-action="advance-saferide" class="w-full py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition shadow-sm">
-                  Done — Return Home
-                </button>
-              `}
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-action="go-home-keep-ride" class="py-2.5 rounded-xl bg-[#F4F3F8] hover:bg-[#EAE5F5] text-[#181424] font-bold text-xs transition">
-                  Minimize
-                </button>
-                <button type="button" data-action="cancel-saferide" class="py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition">
-                  Cancel Ride
-                </button>
-              </div>
+            <button type="button" data-action="advance-saferide" class="ui-btn-primary" ${sr.status === 'matching' ? 'disabled' : ''}>${stageBtn}</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-action="go-home-keep-ride" class="ui-btn-secondary">Done</button>
+              <button type="button" data-action="cancel-saferide" class="ui-btn-secondary danger">Cancel ride</button>
             </div>
           </div>
         `;
@@ -2825,14 +2652,14 @@
         else if (state.view === 'saferide-active') html = renderSafeRideActiveView();
 
         container.innerHTML = animate ? `<div class="view-animate">${html}</div>` : html;
-        if (!animate) container.scrollTop = prevScroll;
+        container.scrollTop = animate ? 0 : prevScroll;
 
-        // Floating map controls visibility
+        // Floating map controls visibility (Figma: search bar on Home, back button elsewhere)
         const mapBack = document.getElementById('map-back-btn');
         const mapSearch = document.getElementById('map-search-pill');
         const mapLegend = document.getElementById('map-legend');
-        mapSearch.classList.add('hidden');
-        // Update map layers for active view (only show live lines/buses when a stop, line, or transit trip is active)
+        mapSearch.classList.toggle('hidden', state.view !== 'home');
+        mapBack.classList.toggle('hidden', state.view === 'home' || state.view === 'search');
         renderBaseRoutes();
         renderLiveVehicles();
         renderStopsOnMap();
@@ -2840,24 +2667,19 @@
         renderSafeRideOnMap();
 
         const visibleRouteIds = getVisibleRouteIds();
-        if (state.view === 'home') {
-          mapBack.classList.add('hidden');
-        } else {
-          mapBack.classList.remove('hidden');
-        }
         if (mapLegend) {
-          if (visibleRouteIds.length) {
+          const legendCls = 'flex bg-white rounded-[10px] px-2.5 py-1.5 items-center gap-2.5 text-[11px] font-semibold text-[#1C1C24] pointer-events-auto';
+          if (state.view !== 'home' && visibleRouteIds.length) {
             mapLegend.innerHTML = visibleRouteIds.map(id => {
               const r = ROUTES[id];
-              return `<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${r.color}"></span>${r.shortName}</span>`;
+              return `<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${r.color}"></span>${r.shortName}</span>`;
             }).join('');
-            mapLegend.className = 'flex absolute top-3 left-14 z-[440] bg-white/95 backdrop-blur border border-[#E6E2F0] rounded-full px-2.5 py-1.5 shadow-sm items-center gap-2.5 text-[10px] font-bold text-gray-700';
-          } else if (state.view === 'home') {
-            mapLegend.innerHTML = '<span class="text-[#4E2A84]">Tap a stop to view live lines</span>';
-            mapLegend.className = 'flex absolute top-3 left-3 z-[440] bg-white/95 backdrop-blur border border-[#E6E2F0] rounded-full px-3 py-1.5 shadow-sm items-center gap-1.5 text-[10px] font-bold';
+            mapLegend.className = legendCls;
+            mapLegend.style.boxShadow = '0 2px 8px rgba(0,0,0,0.12)';
           } else if (state.view === 'saferide-form') {
-            mapLegend.innerHTML = '<span class="flex items-center gap-1.5 text-[#4E2A84]"><span class="w-2.5 h-2.5 rounded-sm border border-[#4E2A84] bg-[#7C3AED]/20"></span>SafeRide Zone</span><span class="text-gray-400">|</span><span class="text-gray-500">Shaded = Outside</span>';
-            mapLegend.className = 'flex absolute top-3 left-14 z-[440] bg-white/95 backdrop-blur border border-[#E6E2F0] rounded-full px-2.5 py-1.5 shadow-sm items-center gap-2 text-[10px] font-bold';
+            mapLegend.innerHTML = '<span class="flex items-center gap-1.5 text-[#4E2A84]"><span class="w-2.5 h-2.5 rounded-sm border border-[#4E2A84] bg-[#4E2A84]/20"></span>SafeRide zone</span>';
+            mapLegend.className = legendCls;
+            mapLegend.style.boxShadow = '0 2px 8px rgba(0,0,0,0.12)';
           } else {
             mapLegend.className = 'hidden';
           }
@@ -2877,10 +2699,14 @@
         const srPickupInp = document.getElementById('sr-pickup-input');
         if (srPickupInp) {
           srPickupInp.addEventListener('input', (e) => { state.safeRide.pickupQuery = e.target.value; });
+          srPickupInp.addEventListener('change', () => applySafeRideAddress('pickup'));
+          srPickupInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
         }
         const srDropoffInp = document.getElementById('sr-dropoff-input');
         if (srDropoffInp) {
           srDropoffInp.addEventListener('input', (e) => { state.safeRide.dropoffQuery = e.target.value; });
+          srDropoffInp.addEventListener('change', () => applySafeRideAddress('dropoff'));
+          srDropoffInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
         }
         const srLater = document.getElementById('sr-later-time');
         if (srLater) {
@@ -2900,6 +2726,44 @@
         }
 
         if (window.lucide) lucide.createIcons();
+      }
+
+      async function applySafeRideAddress(field) {
+        const raw = (field === 'pickup' ? state.safeRide.pickupQuery : state.safeRide.dropoffQuery).trim();
+        if (raw.length < 3) return;
+        const current = field === 'pickup' ? state.safeRide.pickup : state.safeRide.dropoff;
+        if (current && current.name === raw) return;
+        let resolved = null;
+        try {
+          const qWithCity = /evanston/i.test(raw) ? raw : `${raw}, Evanston, IL`;
+          const url = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(qWithCity)}&searchExtent=-87.725,42.025,-87.665,42.080&location=-87.680,42.055&maxLocations=1&outSR=4326&f=json`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const c = data.candidates && data.candidates[0];
+            if (c && c.score >= 70 && c.location) {
+              const shortLabel = c.address.replace(/,\s*(Evanston,\s*)?Illinois.*$/i, '').replace(/,\s*USA$/i, '').trim();
+              resolved = makeAddressPlaceObj(shortLabel || raw, c.location.y, c.location.x, 'Evanston, IL');
+            }
+          }
+        } catch (err) {}
+        if (!resolved) resolved = parseCustomEvanstonAddress(raw);
+        if (!resolved) return;
+        if (field === 'pickup') {
+          state.safeRide.pickup = resolved;
+          state.safeRide.pickupQuery = resolved.name;
+        } else {
+          state.safeRide.dropoff = resolved;
+          state.safeRide.dropoffQuery = resolved.name;
+        }
+        if (!isInSafeRideZone(resolved.lat, resolved.lng)) {
+          showToast('Address is outside the SafeRide zone!');
+        } else {
+          showToast(`${field === 'pickup' ? 'Pickup' : 'Dropoff'} updated to ${resolved.name}`);
+        }
+        window._shouldRefitMap = true;
+        renderCurrentView(false);
+        window._shouldRefitMap = false;
       }
 
       // Single delegated click handler for all sheet buttons
@@ -2924,6 +2788,14 @@
         else if (action === 'open-line') openLineDetail(target.dataset.id);
         else if (action === 'star-stop') toggleStarStop(target.dataset.id);
         else if (action === 'star-place') toggleStarPlace(target.dataset.id);
+        else if (action === 'star-route') toggleStarRoute(target.dataset.id);
+        else if (action === 'notify-me') showToast("We'll notify you before the next arrival");
+        else if (action === 'report-problem') showToast('Thanks — your report was sent to NU Transportation');
+        else if (action === 'clear-search') {
+          state.searchQuery = '';
+          state.geocodeResults = [];
+          renderCurrentView();
+        }
         else if (action === 'pick-place') {
           const p = getPlaceById(target.dataset.id);
           if (p) selectDestination(p);
@@ -3159,44 +3031,7 @@
           state.safeRide.mapPickMode = null;
           renderCurrentView(false);
         }
-        else if (action === 'sr-apply-addr') {
-          const field = target.dataset.field;
-          const raw = (field === 'pickup' ? state.safeRide.pickupQuery : state.safeRide.dropoffQuery).trim();
-          if (raw.length < 3) return;
-          (async () => {
-            let resolved = null;
-            try {
-              const qWithCity = /evanston/i.test(raw) ? raw : `${raw}, Evanston, IL`;
-              const url = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(qWithCity)}&searchExtent=-87.725,42.025,-87.665,42.080&location=-87.680,42.055&maxLocations=1&outSR=4326&f=json`;
-              const res = await fetch(url);
-              if (res.ok) {
-                const data = await res.json();
-                const c = data.candidates && data.candidates[0];
-                if (c && c.score >= 70 && c.location) {
-                  const shortLabel = c.address.replace(/,\s*(Evanston,\s*)?Illinois.*$/i, '').replace(/,\s*USA$/i, '').trim();
-                  resolved = makeAddressPlaceObj(shortLabel || raw, c.location.y, c.location.x, 'Evanston, IL');
-                }
-              }
-            } catch (err) {}
-            if (!resolved) resolved = parseCustomEvanstonAddress(raw);
-            if (!resolved) return;
-            if (field === 'pickup') {
-              state.safeRide.pickup = resolved;
-              state.safeRide.pickupQuery = resolved.name;
-            } else {
-              state.safeRide.dropoff = resolved;
-              state.safeRide.dropoffQuery = resolved.name;
-            }
-            if (!isInSafeRideZone(resolved.lat, resolved.lng)) {
-              showToast('Address is outside the SafeRide zone!');
-            } else {
-              showToast(`${field === 'pickup' ? 'Pickup' : 'Dropoff'} updated to ${resolved.name}`);
-            }
-            window._shouldRefitMap = true;
-            renderCurrentView(false);
-            window._shouldRefitMap = false;
-          })();
-        }
+        else if (action === 'sr-apply-addr') applySafeRideAddress(target.dataset.field);
         else if (action === 'sr-when') {
           state.safeRide.when = target.dataset.val;
           renderCurrentView();
@@ -3259,6 +3094,10 @@
       function applyDemoTimeMinutes(mins) {
         state.simMinutesOfDay = ((mins % 1440) + 1440) % 1440;
         state.nightMode = isSafeRideActiveAt(state.simMinutesOfDay);
+        if (!state.nightMode && state.view === 'saferide-form') {
+          state.view = 'home';
+          state.history = [];
+        }
         if (state.trip.destination) {
           state.trip.options = computeTripOptions(state.trip.start || state.userLoc, state.trip.destination);
           state.trip.selectedOptionIdx = 0;
@@ -3452,7 +3291,17 @@
             const left = Math.max(0, state.busRide.stopIds.length - 1 - state.busRide.currentStopIdx);
             rideClockEl.textContent = `${formattedNow} · ${left} stop${left === 1 ? '' : 's'} left`;
           }
+          const wasOpen = state.nightMode;
           state.nightMode = isSafeRideActiveAt(state.simMinutesOfDay);
+          if (wasOpen !== state.nightMode) {
+            if (!state.nightMode && state.view === 'saferide-form') {
+              showToast('SafeRide has closed for the night (3 AM)');
+              navigate('home', false);
+            } else if (state.view !== 'search') {
+              if (state.nightMode) showToast('SafeRide is now available (7 PM – 3 AM)');
+              renderCurrentView(false);
+            }
+          }
         }
 
         // 1. Smooth 60fps constant-speed linear bus movement (skip the bus currently locked to user's ride)
