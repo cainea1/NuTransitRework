@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NU Transit — Unified Northwestern Shuttle &amp; SafeRide</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --nu-purple: #4E2A84;
+      --nu-purple-dark: #3B1E66;
+      --nu-purple-light: #F3EFFA;
+      --nu-purple-mid: #7C3AED;
+      --cta-teal: #0D9488;
+      --bg-canvas: #F4F3F8;
+      --border-soft: #E6E2F0;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-canvas);
+      color: #181424;
+      overflow: hidden;
+    }
+
+    /* Layout modes */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .top-demo-bar {
+      height: 46px;
+      flex-shrink: 0;
+      background: #1B1528;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .main-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Phone-only mobile app layout (centered phone frame on desktop, full-bleed on phones) */
+    .stage-phone {
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: radial-gradient(circle at top, #EAE5F5 0%, #DFDAE8 100%);
+    }
+    .phone-bezel {
+      display: flex;
+      flex-direction: column-reverse;
+      width: 100%;
+      max-width: 396px;
+      height: 100%;
+      max-height: 844px;
+      background: #FFFFFF;
+      border-radius: 36px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(32, 18, 62, 0.22), 0 0 0 8px #1D1829;
+      position: relative;
+    }
+    .stage-phone .map-wrapper {
+      height: 43%;
+      min-height: 220px;
+      width: 100%;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .stage-phone .sheet-panel {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background: #FFFFFF;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      margin-top: -16px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -8px 24px rgba(24, 20, 36, 0.12);
+      overflow: hidden;
+    }
+
+    @media (max-width: 460px) {
+      .stage-phone {
+        padding: 0;
+        background: #FFFFFF;
+      }
+      .phone-bezel {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      background: #E8ECEF;
+    }
+    .leaflet-bottom {
+      bottom: 20px !important;
+    }
+
+    .sheet-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sheet-scroll::-webkit-scrollbar { width: 6px; }
+    .sheet-scroll::-webkit-scrollbar-thumb { background: #D7D1E5; border-radius: 99px; }
+
+    /* Custom Leaflet markers */
+    .stop-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 3px solid #4E2A84;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      transition: transform 0.15s ease;
+    }
+    .stop-dot:hover, .stop-dot.active {
+      transform: scale(1.35);
+      background: #4E2A84;
+      border-color: #FFFFFF;
+    }
+    .stop-dot.starred {
+      border-color: #D97706;
+      background: #FEF3C7;
+    }
+    .bus-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.32);
+    }
+    .van-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: #4E2A84;
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 6px rgba(78, 42, 132, 0.25), 0 4px 12px rgba(0,0,0,0.35);
+      animation: pulseRing 1.8s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(78, 42, 132, 0.45), 0 4px 12px rgba(0,0,0,0.35); }
+      70% { box-shadow: 0 0 0 12px rgba(78, 42, 132, 0), 0 4px 12px rgba(0,0,0,0.35); }
+      100% { box-shadow: 0 0 0 0 rgba(78, 42, 132, 0), 0 4px 12px rgba(0,0,0,0.35); }
+    }
+    .user-gps-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #2563EB;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 7px rgba(37, 99, 235, 0.24), 0 2px 6px rgba(0,0,0,0.28);
+    }
+    .leaflet-tooltip.nu-tip {
+      background: #1B1528;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    }
+    .leaflet-tooltip.nu-tip::before { border-top-color: #1B1528; }
+
+    /* Smooth mobile view transition */
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-animate {
+      animation: viewFadeIn 0.18s ease-out;
+    }
+
+    /* Toast */
+    .toast-pill {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1B1528;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact HCI Demo Control Bar -->
+    <header class="top-demo-bar">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-[#4E2A84] flex items-center justify-center font-extrabold text-xs tracking-tight text-white shrink-0 border border-purple-400/40">NU</div>
+        <div class="truncate">
+          <span class="font-bold text-sm tracking-tight">NU Transit</span>
+          <span class="hidden sm:inline text-xs text-purple-200/80 ml-1.5">Evanston Campus · Shuttles + SafeRide</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-move-me" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5" title="Click on the map to move your simulated GPS position">
+          <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" id="move-me-label">Move Me</span>
+        </button>
+        <button id="btn-time-mode" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#4E2A84] hover:bg-[#5E359E] text-white transition flex items-center gap-1.5" title="Switch between Night (SafeRide Active) and Day mode">
+          <i data-lucide="moon" class="w-3.5 h-3.5" id="time-mode-icon"></i>
+          <span id="time-mode-label">10:15 PM</span>
+        </button>
+
+      </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main id="main-stage" class="main-stage stage-phone">
+      <div id="stage-inner" class="phone-bezel">
+        <!-- Mobile Bottom Sheet (Prototype v2 UI) -->
+        <aside class="sheet-panel" id="sheet-panel">
+          <div class="w-full flex justify-center pt-2 pb-1" id="sheet-handle">
+            <div class="w-10 h-1 rounded-full bg-gray-300"></div>
+          </div>
+          <div id="sheet-content" class="sheet-scroll"></div>
+        </aside>
+
+        <!-- Interactive Evanston Leaflet Map -->
+        <section class="map-wrapper" id="map-wrapper">
+          <div id="map"></div>
+
+          <!-- Floating Map Controls -->
+          <div id="map-top-overlay" class="absolute top-3 left-3 right-3 z-[450] flex items-center justify-between gap-2 pointer-events-none">
+            <div class="flex items-center gap-2 pointer-events-auto">
+              <button id="map-back-btn" type="button" class="hidden w-9 h-9 rounded-full bg-white shadow-md border border-[#E6E2F0] flex items-center justify-center text-[#181424] hover:bg-[#F3EFFA] transition" aria-label="Back">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <button id="map-search-pill" type="button" class="bg-white/95 backdrop-blur shadow-md border border-[#E6E2F0] rounded-full px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm font-medium text-gray-600 hover:border-[#4E2A84] transition">
+                <i data-lucide="search" class="w-4 h-4 text-[#4E2A84]"></i>
+                <span>Where to on campus?</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+              <button id="btn-recenter" type="button" class="w-9 h-9 rounded-full bg-white shadow-md border border-[#E6E2F0] flex items-center justify-center text-[#4E2A84] hover:bg-[#F3EFFA] transition" title="Recenter on Northwestern campus">
+                <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Floating Route Summary Pill (visible on Trip Options / Directions) -->
+          <div id="map-route-pill" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-[450] bg-white/95 backdrop-blur border border-[#E6E2F0] shadow-lg rounded-full px-4 py-1.5 text-xs font-semibold text-[#181424] whitespace-nowrap"></div>
+
+          <!-- Move-Me Banner -->
+          <div id="move-me-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[460] bg-[#4E2A84] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+            Tap anywhere on the Evanston map to set your location
+          </div>
+
+          <!-- Compact Map Legend -->
+          <div id="map-legend" class="flex absolute top-3 left-3 z-[440] bg-white/92 backdrop-blur border border-[#E6E2F0] rounded-full px-2.5 py-1 shadow-sm items-center gap-2 text-[10px] font-bold text-gray-700">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#4E2A84]"></span>Intercampus</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED]"></span>Campus Loop</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0D9488]"></span>CTA 201</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Message Driver Modal -->
+  <div id="msg-modal" class="hidden fixed inset-0 z-[1500] bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E6E2F0]">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-base text-[#181424]">Message SafeRide Driver</h3>
+        <button id="msg-modal-close" type="button" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-gray-500 mb-3">Send a quick note to <span id="msg-driver-name" class="font-semibold text-gray-800">Marcus T.</span> (NU SafeRide Van #14):</p>
+      <div class="space-y-2 mb-3">
+        <button type="button" class="quick-msg-btn w-full text-left px-3 py-2 rounded-xl bg-[#F3EFFA] hover:bg-[#E7DFF7] text-xs font-semibold text-[#4E2A84] transition" data-msg="I'm waiting right outside the main entrance.">I'm waiting right outside the main entrance.</button>
+        <button type="button" class="quick-msg-btn w-full text-left px-3 py-2 rounded-xl bg-[#F3EFFA] hover:bg-[#E7DFF7] text-xs font-semibold text-[#4E2A84] transition" data-msg="Walking out in 1 minute!">Walking out in 1 minute!</button>
+        <button type="button" class="quick-msg-btn w-full text-left px-3 py-2 rounded-xl bg-[#F3EFFA] hover:bg-[#E7DFF7] text-xs font-semibold text-[#4E2A84] transition" data-msg="I'm wearing a purple Northwestern jacket.">I'm wearing a purple Northwestern jacket.</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="custom-msg-input" type="text" placeholder="Type a custom note..." class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-[#4E2A84]" />
+        <button id="send-custom-msg" type="button" class="px-3.5 py-2 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white text-xs font-semibold transition">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-pill"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. GROUNDED EVANSTON / NORTHWESTERN DATA (Coordinates & Real NU Routes)
+      // =========================================================================
+      const STOPS = [
+        { id: 'library-norris', name: 'Library / Norris Center', subtitle: '1970–1999 Campus Dr · Main Library & Norris', lat: 42.0533, lng: -87.6736, lines: ['loop'], campus: true },
+        { id: 'fisk-hall', name: 'Campus Dr - Fisk Hall', subtitle: '1845 Sheridan / Campus Dr · South Campus', lat: 42.0517, lng: -87.6745, lines: ['loop'], campus: true },
+        { id: 'weber-arch', name: 'Weber Arch', subtitle: 'Sheridan Rd & Chicago Ave · South Campus', lat: 42.0508, lng: -87.6763, lines: ['intercampus', 'loop'], campus: true },
+        { id: 'chicago-sheridan', name: 'Chicago / Sheridan', subtitle: 'Sheridan Rd & Chicago Ave (SB)', lat: 42.0505, lng: -87.6768, lines: ['intercampus', 'loop', 'cta201'], campus: true },
+        { id: '619-clark', name: '619 Clark St', subtitle: 'Clark St · South Campus / Downtown Edge', lat: 42.0501, lng: -87.6786, lines: ['loop'], campus: true },
+        { id: 'elgin-sherman', name: 'Elgin / Sherman', subtitle: 'Sherman Ave & Elgin Rd · Downtown Edge', lat: 42.0508, lng: -87.6820, lines: ['loop'], campus: false },
+        { id: 'davis-cta', name: 'Davis CTA / Metra Station', subtitle: '1612 Benson Ave · CTA Purple Line & 201', lat: 42.04787, lng: -87.68371, lines: ['cta201'], campus: false },
+        { id: 'sheridan-foster', name: 'Sheridan & Foster', subtitle: 'Sheridan Rd & Foster St · Mid Campus', lat: 42.0543, lng: -87.6756, lines: ['intercampus', 'loop', 'cta201'], campus: true },
+        { id: 'sheridan-haven', name: 'Sheridan & Haven (Tech)', subtitle: 'Technological Institute · 2145 Sheridan Rd', lat: 42.0578, lng: -87.6761, lines: ['intercampus', 'loop', 'cta201'], campus: true },
+        { id: 'sheridan-noyes', name: 'Sheridan & Noyes', subtitle: 'North Campus · Noyes St & Sheridan Rd', lat: 42.0581, lng: -87.6762, lines: ['cta201'], campus: true },
+        { id: 'schapiro-hall', name: 'Schapiro Hall', subtitle: '560 Lincoln St · North Campus', lat: 42.0609, lng: -87.6754, lines: ['loop'], campus: true },
+        { id: 'spac', name: 'Henry Crown Sports Pavilion (SPAC)', subtitle: '2311 Campus Dr · North Campus', lat: 42.0596, lng: -87.6732, lines: ['loop'], campus: true },
+        { id: 'lincoln-sheridan', name: 'Lincoln / Sheridan (Patten)', subtitle: '2407 Sheridan Rd · North Campus', lat: 42.0614, lng: -87.6769, lines: ['intercampus', 'loop', 'cta201'], campus: true },
+        { id: 'elder-hall', name: 'Lincoln Ave - Elder Hall', subtitle: '2400 Sheridan / Lincoln · North Campus', lat: 42.0612, lng: -87.6790, lines: ['loop'], campus: true },
+        { id: 'sheridan-central', name: 'Sheridan / Central', subtitle: 'Sheridan Rd & Central St · North Evanston', lat: 42.0639, lng: -87.6776, lines: ['cta201'], campus: false },
+        { id: 'noyes-l', name: 'Noyes L Station', subtitle: 'CTA Purple Line · 901 Noyes St', lat: 42.05813, lng: -87.68348, lines: ['intercampus', 'loop'], campus: false },
+        { id: 'noyes-maple', name: 'Noyes / Maple', subtitle: 'Noyes St & Maple Ave · West Campus', lat: 42.0581, lng: -87.6852, lines: ['loop'], campus: false },
+        { id: 'ridge-civic', name: 'Ridge Ave - Civic Center', subtitle: '2100 Ridge Ave · Near Simpson & Pratt Ct', lat: 42.0566, lng: -87.6880, lines: ['intercampus', 'loop'], campus: false },
+        { id: 'ridge-garnett', name: 'Ridge / Garnett', subtitle: 'Ridge Ave & Garnett Pl · Near Pratt Ct', lat: 42.0548, lng: -87.6880, lines: ['intercampus', 'loop'], campus: false },
+        { id: 'emerson-maple', name: 'Emerson / Maple', subtitle: 'Emerson St & Maple Ave · West Campus', lat: 42.0522, lng: -87.6852, lines: ['intercampus', 'loop'], campus: false },
+        { id: 'sherman-emerson', name: 'Sherman / Emerson', subtitle: 'Sherman Ave & Emerson St (NB)', lat: 42.0522, lng: -87.6820, lines: ['intercampus'], campus: false },
+        { id: 'sherman-foster', name: 'Sherman / Foster', subtitle: 'Sherman Ave & Foster St (NB)', lat: 42.0543, lng: -87.6820, lines: ['intercampus'], campus: false },
+        { id: 'sherman-gaffield', name: 'Sherman / Gaffield', subtitle: 'Sherman Ave & Gaffield Pl (NB)', lat: 42.0568, lng: -87.6820, lines: ['intercampus'], campus: false },
+        { id: 'central-l', name: 'Central L Station', subtitle: 'CTA Purple Line · 1024 Central St', lat: 42.06395, lng: -87.68574, lines: ['intercampus', 'cta201'], campus: false },
+        { id: 'evanston-hospital', name: 'Evanston Hospital (Central / Ridge)', subtitle: '2650 Ridge Ave · North Evanston', lat: 42.0648, lng: -87.6892, lines: ['cta201'], campus: false },
+        { id: 'ryan-field', name: 'Ryan Field (Ashland / Walker Way)', subtitle: '1501 Central St · Athletics', lat: 42.0656, lng: -87.6925, lines: ['intercampus', 'cta201'], campus: true },
+        { id: 'central-jackson', name: 'Central / Jackson', subtitle: 'Central St & Jackson Ave · West of Ryan Field', lat: 42.0640, lng: -87.6940, lines: ['intercampus'], campus: false }
+      ];
+
+      const PLACES = [
+        { id: 'tech', name: 'Technological Institute', subtitle: '2145 Sheridan Rd · Engineering', lat: 42.0578, lng: -87.6754, nearestStop: 'sheridan-haven', campus: true },
+        { id: 'main-library', name: 'Main Library', subtitle: '1970 Campus Dr · University Library', lat: 42.0531, lng: -87.6742, nearestStop: 'library-norris', campus: true },
+        { id: 'norris', name: 'Norris University Center', subtitle: '1999 Campus Dr · Student Union', lat: 42.0534, lng: -87.6727, nearestStop: 'library-norris', campus: true },
+        { id: 'spac-place', name: 'SPAC (Sports Pavilion)', subtitle: '2311 Campus Dr · Athletics', lat: 42.0596, lng: -87.6732, nearestStop: 'spac', campus: true },
+        { id: 'ryan-field-place', name: 'Ryan Field', subtitle: '1501 Central St · Stadium', lat: 42.0656, lng: -87.6925, nearestStop: 'ryan-field', campus: true },
+        { id: 'deering', name: 'Deering Library', subtitle: '1937 Sheridan Rd · Historic Library', lat: 42.0532, lng: -87.6753, nearestStop: 'sheridan-foster', campus: true },
+        { id: 'kellogg', name: 'Kellogg Global Hub', subtitle: '2211 Campus Dr · 3 min walk from SPAC', lat: 42.0588, lng: -87.6725, nearestStop: 'spac', campus: true },
+        { id: 'mudd-library', name: 'Mudd Library', subtitle: '2233 Tech Dr · 3 min walk from Tech stop', lat: 42.0584, lng: -87.6744, nearestStop: 'sheridan-haven', campus: true },
+        { id: 'schapiro', name: 'Schapiro Hall', subtitle: '560 Lincoln St · 2 min walk from Loop', lat: 42.0609, lng: -87.6754, nearestStop: 'lincoln-sheridan', campus: true },
+        { id: 'fisk-hall', name: 'Fisk Hall', subtitle: '1845 Sheridan Rd · 2 min walk from Weber Arch', lat: 42.0517, lng: -87.6758, nearestStop: 'weber-arch', campus: true },
+        { id: 'rebecca-crown', name: 'Rebecca Crown Center', subtitle: '633 Clark St · 3 min walk from Weber Arch', lat: 42.0499, lng: -87.6788, nearestStop: 'weber-arch', campus: true },
+        { id: 'scott-hall', name: 'Scott Hall', subtitle: '601 University Pl · 3 min walk from Loop', lat: 42.0512, lng: -87.6782, nearestStop: 'weber-arch', campus: true },
+        { id: 'weinberg', name: 'University Hall (Weinberg)', subtitle: '1918 Sheridan Rd · 3 min walk from Foster stop', lat: 42.0528, lng: -87.6762, nearestStop: 'sheridan-foster', campus: true },
+        { id: 'seabury', name: 'Seabury Hall', subtitle: '2122 Sheridan Rd · 2 min walk from Tech stop', lat: 42.0572, lng: -87.6770, nearestStop: 'sheridan-haven', campus: true },
+        { id: 'arts-circle', name: 'Block Museum / Arts Circle', subtitle: '70 Arts Circle Dr · 4 min walk from Library', lat: 42.0519, lng: -87.6721, nearestStop: 'library-norris', campus: true },
+        { id: 'hinman-allison', name: '1835 Hinman Ave (Allison Hall)', subtitle: 'South Campus Dorms · 4 min walk from Loop', lat: 42.0507, lng: -87.6786, nearestStop: 'weber-arch', campus: true },
+        { id: 'chicago-wholefoods', name: '1640 Chicago Ave (Whole Foods)', subtitle: 'Downtown Evanston · 5 min walk from Weber Arch', lat: 42.0480, lng: -87.6788, nearestStop: 'weber-arch', campus: false },
+        { id: 'emerson-sherman-addr', name: '720 Emerson St (West Campus)', subtitle: 'Evanston · 2 min walk from Sherman & Emerson', lat: 42.0522, lng: -87.6805, nearestStop: 'sherman-emerson', campus: false },
+        { id: 'noyes-arts', name: 'Noyes Cultural Arts Center', subtitle: '927 Noyes St · 2 min walk from Noyes L', lat: 42.0582, lng: -87.6845, nearestStop: 'noyes-l', campus: false },
+        { id: 'davis-downtown', name: 'Downtown Evanston / Davis L', subtitle: '1612 Benson Ave · CTA Purple Line', lat: 42.04787, lng: -87.68371, nearestStop: 'davis-cta', campus: false },
+        { id: 'foster-l', name: 'Foster L Station', subtitle: '900 Foster St · 4 min walk from Loop', lat: 42.05430, lng: -87.68367, nearestStop: 'sherman-emerson', campus: false },
+        { id: 'patten-gym', name: 'Patten Gymnasium', subtitle: '2407 Sheridan Rd · North Campus', lat: 42.0614, lng: -87.6769, nearestStop: 'lincoln-sheridan', campus: true },
+        { id: 'sheridan-noyes-place', name: 'Sheridan & Noyes', subtitle: 'North Campus Corridor', lat: 42.0581, lng: -87.6762, nearestStop: 'sheridan-noyes', campus: true },
+        { id: 'weber-arch-place', name: 'Weber Arch', subtitle: 'Sheridan Rd & Chicago Ave', lat: 42.0508, lng: -87.6763, nearestStop: 'weber-arch', campus: true }
+      ];
+
+      const ROUTES = {
+        intercampus: {
+          id: 'intercampus',
+          name: 'Intercampus Shuttle',
+          shortName: 'IC',
+          badge: 'NU Shuttle · Evanston Corridor',
+          color: '#4E2A84',
+          isLoop: false,
+          frequencyMin: 15,
+          directions: [
+            {
+              label: 'Southbound (Ryan Field → Ridge → Sherman → Tech → South Campus)',
+              shortLabel: 'Southbound (via Ridge)',
+              stops: ['ryan-field', 'central-jackson', 'central-l', 'noyes-l', 'ridge-civic', 'ridge-garnett', 'emerson-maple', 'sherman-emerson', 'sherman-foster', 'sherman-gaffield', 'sheridan-haven', 'sheridan-foster', 'chicago-sheridan']
+            },
+            {
+              label: 'Northbound (Weber Arch → Sheridan Rd → Central L → Ryan Field)',
+              shortLabel: 'Northbound (Sheridan Rd)',
+              stops: ['weber-arch', 'sheridan-foster', 'sheridan-haven', 'lincoln-sheridan', 'central-l', 'central-jackson', 'ryan-field']
+            }
+          ],
+          path: [
+            [42.0656, -87.6925], [42.0640, -87.6940], [42.06395, -87.68574],
+            [42.06395, -87.6835], [42.05813, -87.68348], [42.05813, -87.6880],
+            [42.0566, -87.6880], [42.0548, -87.6880], [42.0522, -87.6880],
+            [42.0522, -87.6852], [42.0522, -87.6820], [42.0543, -87.6820],
+            [42.0568, -87.6820], [42.0578, -87.6820], [42.0578, -87.6761],
+            [42.0543, -87.6756], [42.0505, -87.6768], [42.0508, -87.6763],
+            [42.0543, -87.6756], [42.0578, -87.6761], [42.0614, -87.6769],
+            [42.06395, -87.6769], [42.06395, -87.68574], [42.0640, -87.6940], [42.0656, -87.6925]
+          ]
+        },
+        loop: {
+          id: 'loop',
+          name: 'Campus Loop',
+          shortName: 'LP',
+          badge: 'NU Shuttle · 6 PM–1 AM',
+          color: '#7C3AED',
+          isLoop: true,
+          frequencyMin: 15,
+          directions: [
+            {
+              label: 'Counterclockwise (Library → Sheridan → SPAC → Noyes → Ridge → Emerson)',
+              shortLabel: 'Counterclockwise',
+              stops: ['library-norris', 'fisk-hall', 'weber-arch', 'sheridan-foster', 'sheridan-haven', 'schapiro-hall', 'spac', 'lincoln-sheridan', 'noyes-l', 'ridge-civic', 'ridge-garnett', 'emerson-maple', 'elgin-sherman']
+            },
+            {
+              label: 'Clockwise (Library → 619 Clark → Ridge → Noyes → Elder → SPAC → Sheridan)',
+              shortLabel: 'Clockwise',
+              stops: ['library-norris', 'fisk-hall', '619-clark', 'emerson-maple', 'ridge-garnett', 'noyes-maple', 'noyes-l', 'elder-hall', 'schapiro-hall', 'spac', 'sheridan-haven', 'sheridan-foster', 'chicago-sheridan']
+            }
+          ],
+          path: [
+            [42.0533, -87.6736], [42.0517, -87.6745], [42.0508, -87.6763],
+            [42.0543, -87.6756], [42.0578, -87.6761], [42.0609, -87.6754],
+            [42.0596, -87.6732], [42.0614, -87.6769], [42.0612, -87.6790],
+            [42.05813, -87.68348], [42.0581, -87.6852], [42.0581, -87.6880],
+            [42.0566, -87.6880], [42.0548, -87.6880], [42.0522, -87.6880],
+            [42.0522, -87.6852], [42.0508, -87.6820], [42.0501, -87.6786],
+            [42.0508, -87.6763], [42.0517, -87.6745], [42.0533, -87.6736]
+          ]
+        },
+        cta201: {
+          id: 'cta201',
+          name: 'CTA 201 Central/Ridge',
+          shortName: '201',
+          badge: 'CTA Bus · $2.25',
+          color: '#0D9488',
+          isLoop: false,
+          frequencyMin: 20,
+          directions: [
+            {
+              label: 'Northbound (Davis CTA → Sheridan Rd → Central L → Ryan Field)',
+              shortLabel: 'Northbound',
+              stops: ['davis-cta', 'chicago-sheridan', 'sheridan-foster', 'sheridan-haven', 'sheridan-noyes', 'lincoln-sheridan', 'sheridan-central', 'central-l', 'evanston-hospital', 'ryan-field']
+            },
+            {
+              label: 'Southbound (Ryan Field → Central L → Sheridan Rd → Davis CTA)',
+              shortLabel: 'Southbound',
+              stops: ['ryan-field', 'evanston-hospital', 'central-l', 'sheridan-central', 'lincoln-sheridan', 'sheridan-noyes', 'sheridan-haven', 'sheridan-foster', 'chicago-sheridan', 'davis-cta']
+            }
+          ],
+          path: [
+            [42.04787, -87.68371], [42.04787, -87.6768], [42.0505, -87.6768],
+            [42.0543, -87.6756], [42.0578, -87.6761], [42.0581, -87.6762],
+            [42.0614, -87.6769], [42.0639, -87.6776], [42.06395, -87.68574],
+            [42.0648, -87.6892], [42.0656, -87.6925], [42.0648, -87.6892],
+            [42.06395, -87.68574], [42.0639, -87.6776], [42.0614, -87.6769],
+            [42.0581, -87.6762], [42.0578, -87.6761], [42.0543, -87.6756],
+            [42.0505, -87.6768], [42.04787, -87.6768], [42.04787, -87.68371]
+          ]
+        }
+      };
+
+      const DRIVERS = [
+        { name: 'Marcus T.', van: 'NU SafeRide Van #14', vehicle: 'White Ford Transit', plate: 'NU-418', rating: '4.9' },
+        { name: 'Elena R.', van: 'NU SafeRide Van #08', vehicle: 'White Ford Transit', plate: 'NU-209', rating: '5.0' },
+        { name: 'Devon K.', van: 'NU SafeRide Van #21', vehicle: 'White Chrysler Pacifica', plate: 'NU-612', rating: '4.9' }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      function loadSavedSet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) return new Set(JSON.parse(raw));
+        } catch (e) {}
+        return new Set(fallback);
+      }
+      function persistSet(key, setObj) {
+        try {
+          localStorage.setItem(key, JSON.stringify(Array.from(setObj)));
+        } catch (e) {}
+      }
+
+      const state = {
+        view: 'home', // home | search | trip-options | directions | stop-detail | line-detail | saferide-form | saferide-active
+        history: [],
+        homeTab: 'stops', // stops (Q1/Q4 default) | lines
+        nightMode: true, // true = 10:15 PM (SafeRide active), false = 2:15 PM
+        moveMeActive: false,
+        userLoc: { id: 'current', name: 'Current location (Sheridan & Foster)', shortName: 'Current location', lat: 42.0543, lng: -87.6756, campus: true },
+        starredStops: loadSavedSet('nu_transit_starred_stops', ['sheridan-foster']),
+        starredPlaces: loadSavedSet('nu_transit_starred_places', ['tech', 'main-library']),
+        recentPlaces: ['tech', 'spac-place', 'ryan-field-place'],
+        customPlaces: [],
+        geocodeResults: [],
+        geocodeLoading: false,
+        searchQuery: '',
+        searchField: 'destination', // destination | start
+        searchFilter: 'all', // all | starred | recent
+        selectedStopId: 'sheridan-foster',
+        stopLineFilter: 'all',
+        selectedLineId: 'intercampus',
+        selectedLineDir: 0,
+        trip: {
+          start: null, // null means userLoc
+          destination: null,
+          options: [],
+          selectedOptionIdx: 0,
+          activeStepIdx: 0
+        },
+        safeRide: {
+          status: 'idle', // idle | matching | enroute | arrived | in-trip | completed
+          pickup: null,
+          dropoff: null,
+          when: 'now',
+          laterTime: '11:00 PM',
+          riders: 1,
+          accessible: false,
+          note: '',
+          driver: DRIVERS[0],
+          etaMin: 4,
+          vanLatLng: [42.0596, -87.6765],
+          routePath: [],
+          progress: 0,
+          messages: []
+        },
+        vehicles: [
+          { id: 'ic-1', routeId: 'intercampus', busNum: '402', t: 0.14, speed: 0.0052 },
+          { id: 'ic-2', routeId: 'intercampus', busNum: '407', t: 0.62, speed: 0.0052 },
+          { id: 'lp-1', routeId: 'loop', busNum: '211', t: 0.25, speed: 0.0068 },
+          { id: 'lp-2', routeId: 'loop', busNum: '215', t: 0.74, speed: 0.0068 },
+          { id: 'cta-1', routeId: 'cta201', busNum: '201', t: 0.38, speed: 0.0046 }
+        ]
+      };
+
+      // =========================================================================
+      // 3. GEOGRAPHIC & ROUTING UTILITIES
+      // =========================================================================
+      function getStopById(id) {
+        return STOPS.find(s => s.id === id);
+      }
+      function getPlaceById(id) {
+        if (id && id.startsWith('stop-')) {
+          const s = getStopById(id.slice(5));
+          if (s) return { id, name: s.name, subtitle: s.subtitle, lat: s.lat, lng: s.lng, campus: s.campus };
+        }
+        return PLACES.find(p => p.id === id) || state.customPlaces.find(p => p.id === id);
+      }
+      function makeAddressPlaceObj(name, lat, lng, matchedSubtitle) {
+        const nearestLoop = findNearestStop(lat, lng, 'loop');
+        const loopWalk = nearestLoop.stop ? walkMinutes(nearestLoop.dist * 1.22) : 4;
+        return {
+          id: 'custom-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32),
+          name,
+          subtitle: matchedSubtitle || `Evanston · ${loopWalk} min walk to ${nearestLoop.stop ? nearestLoop.stop.name : 'Loop stop'}`,
+          lat,
+          lng,
+          nearestStop: nearestLoop.stop ? nearestLoop.stop.id : 'sheridan-foster',
+          campus: false,
+          isCustom: true
+        };
+      }
+
+      function parseCustomEvanstonAddress(rawQuery) {
+        const clean = rawQuery.trim();
+        if (clean.length < 3) return null;
+        const lower = clean.toLowerCase();
+        let lat = 42.0545;
+        let lng = -87.6795;
+        const numMatch = clean.match(/\b(\d{3,4})\b/);
+        const num = numMatch ? parseInt(numMatch[1], 10) : null;
+
+        // North-South Evanston streets (1600 = Davis 42.0479, 2000 = Foster 42.0543, 2100 = Simpson 42.0562, 2200 = Noyes 42.0581, 2600 = Central 42.0640)
+        const nsStreets = {
+          'campus': -87.6734, 'sheridan': -87.6760, 'hinman': -87.6786, 'chicago': -87.6790,
+          'orrington': -87.6806, 'sherman': -87.6820, 'benson': -87.6836, 'maple': -87.6852,
+          'oak': -87.6866, 'ridge': -87.6880, 'pratt': -87.6889, 'asbury': -87.6904,
+          'wesley': -87.6914, 'ashland': -87.6925, 'green bay': -87.6895, 'jackson': -87.6942
+        };
+        // East-West Evanston streets
+        const ewStreets = {
+          'davis': 42.0479, 'church': 42.0491, 'clark': 42.0501, 'university': 42.0512,
+          'emerson': 42.0522, 'foster': 42.0543, 'garnett': 42.0548, 'pratt': 42.0552,
+          'simpson': 42.0562, 'gaffield': 42.0568, 'hamlin': 42.0574, 'haven': 42.0576,
+          'noyes': 42.0581, 'colfax': 42.0596, 'lincoln': 42.0612, 'milburn': 42.0626, 'central': 42.0640
+        };
+
+        let matched = false;
+        for (const [st, stLng] of Object.entries(nsStreets)) {
+          if (lower.includes(st)) {
+            lng = stLng;
+            if (num && num >= 1400 && num <= 2800) {
+              lat = 42.0479 + ((num - 1600) / 1000) * 0.0161;
+            }
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) {
+          for (const [st, stLat] of Object.entries(ewStreets)) {
+            if (lower.includes(st)) {
+              lat = stLat;
+              if (num && num >= 400 && num <= 2000) {
+                lng = -87.6750 - ((num - 500) / 1000) * 0.0175;
+              }
+              matched = true;
+              break;
+            }
+          }
+        }
+        lat = Math.max(42.0440, Math.min(42.0680, lat));
+        lng = Math.max(-87.7020, Math.min(-87.6715, lng));
+        return makeAddressPlaceObj(clean, lat, lng);
+      }
+
+      let _geocodeTimer = null;
+      let _geocodeReqId = 0;
+      function triggerLiveGeocode(query) {
+        clearTimeout(_geocodeTimer);
+        const clean = query.trim();
+        if (clean.length < 4) {
+          state.geocodeResults = [];
+          state.geocodeLoading = false;
+          return;
+        }
+        state.geocodeLoading = true;
+        const reqId = ++_geocodeReqId;
+        _geocodeTimer = setTimeout(async () => {
+          try {
+            const qWithCity = /evanston/i.test(clean) ? clean : `${clean}, Evanston, IL`;
+            const url = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(qWithCity)}&searchExtent=-87.725,42.025,-87.665,42.080&location=-87.680,42.055&maxLocations=4&outSR=4326&f=json`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Geocode HTTP ' + res.status);
+            const data = await res.json();
+            if (reqId !== _geocodeReqId) return;
+            const cands = (data.candidates || [])
+              .filter(c => c.score >= 70 && c.location && c.location.y > 42.01 && c.location.y < 42.09 && c.location.x > -87.75 && c.location.x < -87.65)
+              .slice(0, 3)
+              .map(c => {
+                const shortLabel = c.address.replace(/,\s*(Evanston,\s*)?Illinois.*$/i, '').replace(/,\s*USA$/i, '').trim();
+                const lat = c.location.y;
+                const lng = c.location.x;
+                const nearestStop = findNearestStop(lat, lng, 'loop').stop || findNearestStop(lat, lng).stop;
+                const wMin = nearestStop ? walkMinutes(haversineMiles(lat, lng, nearestStop.lat, nearestStop.lng) * 1.22) : 4;
+                return makeAddressPlaceObj(shortLabel || clean, lat, lng, `${c.address.split(',').slice(1, 3).join(',').trim() || 'Evanston, IL'} · ${wMin} min walk to ${nearestStop ? nearestStop.name : 'station'}`);
+              });
+            state.geocodeResults = cands;
+          } catch (err) {
+            if (reqId !== _geocodeReqId) return;
+            state.geocodeResults = [];
+          } finally {
+            if (reqId === _geocodeReqId) {
+              state.geocodeLoading = false;
+              if (state.view === 'search') renderCurrentView();
+            }
+          }
+        }, 320);
+      }
+      function haversineMiles(lat1, lng1, lat2, lng2) {
+        const R = 3958.8;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLng / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+      function walkMinutes(miles) {
+        return Math.max(1, Math.round(miles * 20)); // ~3 mph
+      }
+      function interpolatePath(path, t) {
+        const n = path.length - 1;
+        if (n <= 0) return path[0];
+        const clamped = ((t % 1) + 1) % 1;
+        const scaled = clamped * n;
+        const idx = Math.min(Math.floor(scaled), n - 1);
+        const frac = scaled - idx;
+        const p1 = path[idx];
+        const p2 = path[idx + 1];
+        return [
+          p1[0] + (p2[0] - p1[0]) * frac,
+          p1[1] + (p2[1] - p1[1]) * frac
+        ];
+      }
+      function getVehicleLatLng(v) {
+        return interpolatePath(ROUTES[v.routeId].path, v.t);
+      }
+      function getLiveEtaToStop(routeId, stopId) {
+        const stop = getStopById(stopId);
+        if (!stop) return 5;
+        const buses = state.vehicles.filter(v => v.routeId === routeId);
+        let bestMin = 15;
+        buses.forEach(v => {
+          const pos = getVehicleLatLng(v);
+          const dist = haversineMiles(pos[0], pos[1], stop.lat, stop.lng);
+          // Simulated live arrival in minutes (at least 1 min)
+          const min = Math.max(1, Math.round(dist * 7.5 + 1));
+          if (min < bestMin) bestMin = min;
+        });
+        return bestMin;
+      }
+      function getNextDeparturesForStop(stopId) {
+        const stop = getStopById(stopId);
+        if (!stop) return [];
+        const list = [];
+        stop.lines.forEach(lineId => {
+          const route = ROUTES[lineId];
+          const firstEta = getLiveEtaToStop(lineId, stopId);
+          list.push({
+            routeId: lineId,
+            routeName: route.name,
+            shortName: route.shortName,
+            color: route.color,
+            direction: route.directions[0].label,
+            etaMin: firstEta,
+            live: true
+          });
+          list.push({
+            routeId: lineId,
+            routeName: route.name,
+            shortName: route.shortName,
+            color: route.color,
+            direction: route.directions[1] ? route.directions[1].label : route.directions[0].label,
+            etaMin: firstEta + route.frequencyMin,
+            live: false
+          });
+        });
+        return list.sort((a, b) => a.etaMin - b.etaMin);
+      }
+      function findNearestStop(lat, lng, requiredLineId) {
+        let best = null;
+        let bestDist = Infinity;
+        STOPS.forEach(s => {
+          if (requiredLineId && !s.lines.includes(requiredLineId)) return;
+          const d = haversineMiles(lat, lng, s.lat, s.lng);
+          if (d < bestDist) {
+            bestDist = d;
+            best = s;
+          }
+        });
+        return { stop: best, dist: bestDist };
+      }
+
+      function makeGridWalkPath(aLat, aLng, bLat, bLng) {
+        return [[aLat, aLng], [aLat, bLng], [bLat, bLng]];
+      }
+
+      function evaluateRouteDirection(route, dir, startObj, destObj) {
+        const dirStops = dir.stops.map(getStopById).filter(Boolean);
+        if (dirStops.length < 2) return null;
+
+        // Find closest boarding stop and closest alighting stop within THIS specific direction
+        let bestPair = null;
+        let bestScore = Infinity;
+
+        for (let i = 0; i < dirStops.length; i++) {
+          const bStop = dirStops[i];
+          const bMiles = haversineMiles(startObj.lat, startObj.lng, bStop.lat, bStop.lng) * 1.22;
+          if (bMiles > 0.55) continue;
+
+          for (let j = 0; j < dirStops.length; j++) {
+            if (i === j) continue;
+            // Enforce strict one-way directionality for linear routes (Intercampus SB/NB, CTA 201 NB/SB)
+            if (!route.isLoop && j < i) continue;
+
+            const aStop = dirStops[j];
+            const aMiles = haversineMiles(destObj.lat, destObj.lng, aStop.lat, aStop.lng) * 1.22;
+            if (aMiles > 0.55) continue;
+
+            // Count stops along this direction (cyclic for Loop)
+            const stopCount = j > i ? (j - i) : (dirStops.length - i + j);
+            if (stopCount <= 0) continue;
+
+            const w1 = walkMinutes(bMiles);
+            const w2 = walkMinutes(aMiles);
+            const rideMin = Math.max(2, Math.round(stopCount * 1.8));
+            const waitMin = getLiveEtaToStop(route.id, bStop.id);
+            const totalMin = w1 + Math.max(1, waitMin - w1) + rideMin + w2;
+
+            if (totalMin < bestScore) {
+              bestScore = totalMin;
+              // Build ordered stop-by-stop polyline along this direction
+              const transitPts = [];
+              let idx = i;
+              for (let step = 0; step <= stopCount; step++) {
+                const st = dirStops[idx];
+                transitPts.push([st.lat, st.lng]);
+                idx = (idx + 1) % dirStops.length;
+              }
+              bestPair = { route, dir, bStop, aStop, bMiles, aMiles, w1, w2, rideMin, waitMin, totalMin, stopCount, transitPts };
+            }
+          }
+        }
+        return bestPair;
+      }
+
+      function computeTripOptions(startObj, destObj) {
+        const directMiles = haversineMiles(startObj.lat, startObj.lng, destObj.lat, destObj.lng) * 1.22;
+        const walkOnlyMin = Math.max(2, Math.round(directMiles * 20));
+        const options = [];
+
+        // Option 1: Walk directly
+        options.push({
+          id: 'walk',
+          type: 'walk',
+          title: 'Walk',
+          subtitle: `${directMiles.toFixed(2)} mi via Evanston streets & campus paths`,
+          totalMin: walkOnlyMin,
+          pillSummary: `Walk ${walkOnlyMin} min · ${directMiles.toFixed(2)} mi`,
+          color: '#4E2A84',
+          walkLeg1: makeGridWalkPath(startObj.lat, startObj.lng, destObj.lat, destObj.lng),
+          transitLeg: null,
+          walkLeg2: null,
+          steps: [
+            { icon: 'footprints', title: `Leave ${startObj.shortName || startObj.name}`, detail: 'Follow Evanston sidewalks toward destination', time: '0 min' },
+            { icon: 'navigation', title: `Walk ${directMiles.toFixed(2)} mi`, detail: 'Direct pedestrian route', time: `${walkOnlyMin} min` },
+            { icon: 'map-pin', title: `Arrive at ${destObj.name}`, detail: destObj.subtitle || 'Evanston, IL', time: `${walkOnlyMin} min`, final: true }
+          ]
+        });
+
+        // Evaluate Campus Loop, Intercampus (strict one-way Evanston directions!), and CTA 201
+        ['loop', 'intercampus', 'cta201'].forEach(lineId => {
+          const route = ROUTES[lineId];
+          let bestDirMatch = null;
+          route.directions.forEach(dir => {
+            const match = evaluateRouteDirection(route, dir, startObj, destObj);
+            if (match && (!bestDirMatch || match.totalMin < bestDirMatch.totalMin)) {
+              bestDirMatch = match;
+            }
+          });
+          if (!bestDirMatch) return;
+          const m = bestDirMatch;
+          options.push({
+            id: 'route-' + lineId,
+            type: lineId === 'cta201' ? 'cta' : 'shuttle',
+            routeId: lineId,
+            title: `${route.name} (${m.dir.shortLabel})`,
+            subtitle: `Board ${m.bStop.name} (${m.waitMin} min) → ${m.aStop.name} · ${m.stopCount} stop${m.stopCount > 1 ? 's' : ''}`,
+            totalMin: m.totalMin,
+            pillSummary: `Walk ${m.w1} → ${route.shortName} ${m.rideMin} → Walk ${m.w2} min`,
+            color: route.color,
+            walkLeg1: makeGridWalkPath(startObj.lat, startObj.lng, m.bStop.lat, m.bStop.lng),
+            transitLeg: m.transitPts,
+            walkLeg2: makeGridWalkPath(m.aStop.lat, m.aStop.lng, destObj.lat, destObj.lng),
+            steps: [
+              { icon: 'footprints', title: `Walk to ${m.bStop.name}`, detail: `${m.bMiles.toFixed(2)} mi · ${m.w1} min walk`, time: `${m.w1} min` },
+              { icon: 'bus', title: `Board ${route.name} (${m.dir.shortLabel})`, detail: `Leaves in ${m.waitMin} min · ${lineId === 'cta201' ? '$2.25 Ventra / U-Pass' : 'Free with Wildcard'}`, time: `${m.waitMin} min`, live: true },
+              { icon: 'arrow-down-circle', title: `Ride ${m.stopCount} stop${m.stopCount > 1 ? 's' : ''} to ${m.aStop.name}`, detail: m.dir.label, time: `${m.rideMin} min` },
+              { icon: 'footprints', title: `Walk to ${destObj.name}`, detail: `${m.aMiles.toFixed(2)} mi · ${m.w2} min walk from stop`, time: `${m.w2} min` },
+              { icon: 'map-pin', title: `Arrive at ${destObj.name}`, detail: destObj.subtitle || 'Evanston, IL', time: `Total ${m.totalMin} min`, final: true }
+            ]
+          });
+        });
+
+        // Highlight when walking is genuinely faster than any bus/shuttle
+        const walkOpt = options.find(o => o.type === 'walk');
+        const busOpts = options.filter(o => o.type !== 'walk');
+        if (walkOpt && busOpts.length) {
+          const fastestBusMin = Math.min(...busOpts.map(b => b.totalMin));
+          if (walkOpt.totalMin < fastestBusMin) {
+            const saved = fastestBusMin - walkOpt.totalMin;
+            walkOpt.fasterBadge = saved >= 2 ? `${saved} min faster than bus` : 'Fastest option';
+          }
+        } else if (walkOpt) {
+          walkOpt.fasterBadge = 'Best option nearby';
+        }
+
+        return options.sort((a, b) => a.totalMin - b.totalMin);
+      }
+
+      // =========================================================================
+      // 4. LEAFLET MAP INITIALIZATION (Keyless ArcGIS World_Street_Map Tiles)
+      // =========================================================================
+      const map = L.map('map', {
+        center: [42.0562, -87.6788],
+        zoom: 15,
+        zoomControl: false,
+        attributionControl: true
+      });
+
+      L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri — Northwestern / Evanston Campus'
+      }).addTo(map);
+
+      L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+      // Map Layers
+      const routePolylinesLayer = L.layerGroup().addTo(map);
+      const stopsLayer = L.layerGroup().addTo(map);
+      const tripOverlayLayer = L.layerGroup().addTo(map);
+      const safeRideLayer = L.layerGroup().addTo(map);
+      const vehiclesLayer = L.layerGroup().addTo(map);
+
+      const stopMarkers = {};
+      const vehicleMarkers = {};
+      let userMarker = null;
+      let safeRideVanMarker = null;
+
+      function getVisibleRouteIds() {
+        if (state.view === 'stop-detail') {
+          const stop = getStopById(state.selectedStopId);
+          if (!stop) return [];
+          if (state.stopLineFilter && state.stopLineFilter !== 'all') {
+            return stop.lines.includes(state.stopLineFilter) ? [state.stopLineFilter] : [];
+          }
+          return [...stop.lines];
+        }
+        if (state.view === 'line-detail') {
+          return state.selectedLineId ? [state.selectedLineId] : [];
+        }
+        if (state.view === 'trip-options' || state.view === 'directions') {
+          const opt = state.trip.options[state.trip.selectedOptionIdx];
+          return opt && opt.routeId ? [opt.routeId] : [];
+        }
+        // Home, Search, SafeRide: keep map clean with NO live lines until a stop or line is selected
+        return [];
+      }
+
+      function renderBaseRoutes() {
+        routePolylinesLayer.clearLayers();
+        const visibleIds = getVisibleRouteIds();
+        if (!visibleIds.length) return;
+        visibleIds.forEach(id => {
+          const r = ROUTES[id];
+          if (!r) return;
+          L.polyline(r.path, {
+            color: r.color,
+            weight: visibleIds.length === 1 ? 5.5 : 4,
+            opacity: 0.88,
+            lineCap: 'round',
+            lineJoin: 'round'
+          }).addTo(routePolylinesLayer);
+        });
+      }
+
+      function renderStopsOnMap() {
+        stopsLayer.clearLayers();
+        STOPS.forEach(stop => {
+          const isSelected = state.view === 'stop-detail' && state.selectedStopId === stop.id;
+          const isStarred = state.starredStops.has(stop.id);
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="stop-dot ${isSelected ? 'active' : ''} ${isStarred ? 'starred' : ''}"></div>`,
+            iconSize: [14, 14],
+            iconAnchor: [7, 7]
+          });
+          const m = L.marker([stop.lat, stop.lng], { icon })
+            .bindTooltip(`${stop.name}${isStarred ? ' ★' : ''}`, { direction: 'top', offset: [0, -8], className: 'nu-tip' })
+            .on('click', () => {
+              if (state.moveMeActive) return;
+              openStopDetail(stop.id);
+            })
+            .addTo(stopsLayer);
+          stopMarkers[stop.id] = m;
+        });
+      }
+
+      function renderUserLocationMarker() {
+        if (userMarker) map.removeLayer(userMarker);
+        const icon = L.divIcon({
+          className: '',
+          html: '<div class="user-gps-dot"></div>',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+        userMarker = L.marker([state.userLoc.lat, state.userLoc.lng], { icon, zIndexOffset: 600 })
+          .bindTooltip('You are here', { direction: 'top', offset: [0, -10], className: 'nu-tip' })
+          .addTo(map);
+      }
+
+      function renderLiveVehicles() {
+        const visibleIds = new Set(getVisibleRouteIds());
+        state.vehicles.forEach(v => {
+          const r = ROUTES[v.routeId];
+          const pos = getVehicleLatLng(v);
+          const shouldShow = visibleIds.has(v.routeId);
+          if (shouldShow) {
+            if (!vehicleMarkers[v.id]) {
+              const icon = L.divIcon({
+                className: '',
+                html: `<div class="bus-badge" style="background:${r.color}">${r.shortName}</div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+              });
+              vehicleMarkers[v.id] = L.marker(pos, { icon, zIndexOffset: 500 })
+                .bindTooltip(`${r.name} · Bus #${v.busNum}`, { direction: 'top', offset: [0, -12], className: 'nu-tip' })
+                .on('click', () => openLineDetail(v.routeId))
+                .addTo(vehiclesLayer);
+            } else {
+              vehicleMarkers[v.id].setLatLng(pos);
+              if (!vehiclesLayer.hasLayer(vehicleMarkers[v.id])) {
+                vehicleMarkers[v.id].addTo(vehiclesLayer);
+              }
+            }
+          } else if (vehicleMarkers[v.id] && vehiclesLayer.hasLayer(vehicleMarkers[v.id])) {
+            vehiclesLayer.removeLayer(vehicleMarkers[v.id]);
+          }
+        });
+      }
+
+      function renderTripOverlayOnMap() {
+        tripOverlayLayer.clearLayers();
+        const routePill = document.getElementById('map-route-pill');
+        if ((state.view !== 'trip-options' && state.view !== 'directions') || !state.trip.options.length) {
+          routePill.classList.add('hidden');
+          return;
+        }
+        const opt = state.trip.options[state.trip.selectedOptionIdx] || state.trip.options[0];
+        const startObj = state.trip.start || state.userLoc;
+        const destObj = state.trip.destination;
+
+        const boundsPts = [[startObj.lat, startObj.lng], [destObj.lat, destObj.lng]];
+
+        if (opt.walkLeg1) {
+          L.polyline(opt.walkLeg1, { color: '#4E2A84', weight: 4, dashArray: '6, 8', opacity: 0.9 }).addTo(tripOverlayLayer);
+        }
+        if (opt.transitLeg) {
+          L.polyline(opt.transitLeg, { color: opt.color, weight: 6, opacity: 0.95 }).addTo(tripOverlayLayer);
+          boundsPts.push(opt.transitLeg[0], opt.transitLeg[1]);
+        }
+        if (opt.walkLeg2) {
+          L.polyline(opt.walkLeg2, { color: '#4E2A84', weight: 4, dashArray: '6, 8', opacity: 0.9 }).addTo(tripOverlayLayer);
+        }
+
+        // Destination pin
+        const destIcon = L.divIcon({
+          className: '',
+          html: `<div style="width:28px;height:28px;border-radius:9999px;background:#4E2A84;color:#fff;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.3);font-size:12px;font-weight:800;">★</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        L.marker([destObj.lat, destObj.lng], { icon: destIcon, zIndexOffset: 700 })
+          .bindTooltip(destObj.name, { direction: 'top', offset: [0, -14], className: 'nu-tip' })
+          .addTo(tripOverlayLayer);
+
+        routePill.textContent = opt.pillSummary;
+        routePill.classList.remove('hidden');
+
+        map.fitBounds(boundsPts, { padding: [54, 54], maxZoom: 16 });
+      }
+
+      function renderSafeRideOnMap() {
+        safeRideLayer.clearLayers();
+        safeRideVanMarker = null;
+        if (state.view !== 'saferide-form' && state.view !== 'saferide-active') return;
+        const pickup = state.safeRide.pickup || state.userLoc;
+        const dropoff = state.safeRide.dropoff || PLACES[0];
+
+        // Dashed path from pickup to dropoff
+        L.polyline([[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]], {
+          color: '#4E2A84',
+          weight: 4,
+          dashArray: '8, 8',
+          opacity: 0.8
+        }).addTo(safeRideLayer);
+
+        // Pickup pin
+        const pIcon = L.divIcon({
+          className: '',
+          html: `<div style="padding:3px 8px;border-radius:9999px;background:#1B1528;color:#fff;font-size:11px;font-weight:700;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.28);white-space:nowrap;">Pickup</div>`,
+          iconSize: [60, 24],
+          iconAnchor: [30, 12]
+        });
+        L.marker([pickup.lat, pickup.lng], { icon: pIcon, zIndexOffset: 650 }).addTo(safeRideLayer);
+
+        // Dropoff pin
+        const dIcon = L.divIcon({
+          className: '',
+          html: `<div style="padding:3px 8px;border-radius:9999px;background:#4E2A84;color:#fff;font-size:11px;font-weight:700;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.28);white-space:nowrap;">Dropoff</div>`,
+          iconSize: [66, 24],
+          iconAnchor: [33, 12]
+        });
+        L.marker([dropoff.lat, dropoff.lng], { icon: dIcon, zIndexOffset: 650 }).addTo(safeRideLayer);
+
+        if (state.view === 'saferide-active' && state.safeRide.status !== 'idle') {
+          const vanIcon = L.divIcon({
+            className: '',
+            html: `<div class="van-badge" title="NU SafeRide Van">🚐</div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+          });
+          safeRideVanMarker = L.marker(state.safeRide.vanLatLng, { icon: vanIcon, zIndexOffset: 800 })
+            .bindTooltip(`${state.safeRide.driver.van} · ${state.safeRide.driver.name}`, { direction: 'top', offset: [0, -16], className: 'nu-tip' })
+            .addTo(safeRideLayer);
+        }
+
+        map.fitBounds([[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]], { padding: [60, 60], maxZoom: 16 });
+      }
+
+      map.on('click', (e) => {
+        if (!state.moveMeActive) return;
+        state.userLoc = {
+          id: 'current',
+          name: `Custom Campus Pin (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`,
+          shortName: 'Current location',
+          lat: e.latlng.lat,
+          lng: e.latlng.lng,
+          campus: true
+        };
+        state.moveMeActive = false;
+        updateTopBarUI();
+        renderUserLocationMarker();
+        if (state.view === 'trip-options' && state.trip.destination) {
+          state.trip.options = computeTripOptions(state.trip.start || state.userLoc, state.trip.destination);
+        }
+        renderCurrentView();
+        showToast('Updated your location on campus');
+      });
+
+      // =========================================================================
+      // 5. NAVIGATION & ACTION HELPERS
+      // =========================================================================
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function navigate(nextView, pushHistory = true) {
+        if (pushHistory && state.view !== nextView) {
+          state.history.push(state.view);
+        }
+        state.view = nextView;
+        renderCurrentView();
+      }
+
+      function goBack() {
+        const prev = state.history.pop() || 'home';
+        state.view = prev;
+        renderCurrentView();
+      }
+
+      function openStopDetail(stopId) {
+        state.selectedStopId = stopId;
+        state.stopLineFilter = 'all';
+        navigate('stop-detail');
+        const stop = getStopById(stopId);
+        if (stop) map.flyTo([stop.lat, stop.lng], 16, { duration: 0.45 });
+      }
+
+      function openLineDetail(lineId) {
+        state.selectedLineId = lineId;
+        state.selectedLineDir = 0;
+        navigate('line-detail');
+        const r = ROUTES[lineId];
+        if (r) map.fitBounds(r.path, { padding: [45, 45] });
+      }
+
+      function openSearch(field = 'destination') {
+        state.searchField = field;
+        state.searchQuery = '';
+        navigate('search');
+      }
+
+      function selectDestination(placeObj) {
+        state.trip.destination = placeObj;
+        if (!state.recentPlaces.includes(placeObj.id)) {
+          state.recentPlaces.unshift(placeObj.id);
+          state.recentPlaces = state.recentPlaces.slice(0, 4);
+        }
+        const startObj = state.trip.start || state.userLoc;
+        state.trip.options = computeTripOptions(startObj, placeObj);
+        state.trip.selectedOptionIdx = 0;
+        state.trip.activeStepIdx = 0;
+        navigate('trip-options');
+      }
+
+      function openSafeRideForm(pickupOverride, dropoffOverride) {
+        state.safeRide.pickup = pickupOverride || state.trip.start || state.userLoc;
+        state.safeRide.dropoff = dropoffOverride || state.trip.destination || PLACES[0];
+        state.safeRide.when = state.nightMode ? 'now' : 'later';
+        navigate('saferide-form');
+      }
+
+      function toggleStarStop(stopId) {
+        if (state.starredStops.has(stopId)) {
+          state.starredStops.delete(stopId);
+          showToast('Removed stop from Starred');
+        } else {
+          state.starredStops.add(stopId);
+          showToast('Saved stop to Starred ★');
+        }
+        persistSet('nu_transit_starred_stops', state.starredStops);
+        renderStopsOnMap();
+        renderCurrentView();
+      }
+
+      function toggleStarPlace(placeId) {
+        if (state.starredPlaces.has(placeId)) {
+          state.starredPlaces.delete(placeId);
+          showToast('Removed place from Starred');
+        } else {
+          state.starredPlaces.add(placeId);
+          showToast('Saved destination to Starred ★');
+        }
+        persistSet('nu_transit_starred_places', state.starredPlaces);
+        renderCurrentView();
+      }
+
+      function submitSafeRideRequest() {
+        const pickup = state.safeRide.pickup || state.userLoc;
+        const dropoff = state.safeRide.dropoff || PLACES[0];
+        const driver = DRIVERS[Math.floor(Math.random() * DRIVERS.length)];
+        // Start van ~0.35 miles away
+        const vanStart = [pickup.lat + 0.0042, pickup.lng - 0.0038];
+        state.safeRide.driver = driver;
+        state.safeRide.status = 'matching';
+        state.safeRide.etaMin = 4;
+        state.safeRide.vanLatLng = vanStart;
+        state.safeRide.routePath = [vanStart, [pickup.lat, pickup.lng]];
+        state.safeRide.progress = 0;
+        state.safeRide.messages = [];
+        navigate('saferide-active');
+
+        clearTimeout(window._srMatchTimer);
+        window._srMatchTimer = setTimeout(() => {
+          if (state.safeRide.status === 'matching') {
+            state.safeRide.status = 'enroute';
+            showToast(`${driver.name} accepted your SafeRide!`);
+            renderCurrentView();
+          }
+        }, 1400);
+      }
+
+      function advanceSafeRideDemoStage() {
+        const sr = state.safeRide;
+        const pickup = sr.pickup || state.userLoc;
+        const dropoff = sr.dropoff || PLACES[0];
+        if (sr.status === 'matching' || sr.status === 'enroute') {
+          sr.status = 'arrived';
+          sr.etaMin = 0;
+          sr.vanLatLng = [pickup.lat, pickup.lng];
+          showToast('SafeRide Van has arrived at pickup!');
+        } else if (sr.status === 'arrived') {
+          sr.status = 'in-trip';
+          sr.etaMin = 5;
+          sr.routePath = [[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]];
+          sr.progress = 0.25;
+          sr.vanLatLng = interpolatePath(sr.routePath, sr.progress);
+          showToast('Ride started — heading to dropoff');
+        } else if (sr.status === 'in-trip') {
+          sr.status = 'completed';
+          sr.etaMin = 0;
+          sr.vanLatLng = [dropoff.lat, dropoff.lng];
+          showToast('Arrived safely! Thanks for riding NU SafeRide.');
+        } else {
+          sr.status = 'idle';
+          navigate('home', false);
+          return;
+        }
+        renderCurrentView();
+      }
+
+      function cancelSafeRide() {
+        clearTimeout(window._srMatchTimer);
+        state.safeRide.status = 'idle';
+        showToast('SafeRide request cancelled');
+        navigate('home', false);
+      }
+
+      // =========================================================================
+      // 6. VIEW RENDERERS (Faithful to Figma Prototype v2)
+      // =========================================================================
+      function renderHomeView() {
+        // Compute nearby stops sorted by distance from userLoc
+        const nearbyStops = STOPS.map(s => {
+          const dist = haversineMiles(state.userLoc.lat, state.userLoc.lng, s.lat, s.lng);
+          const deps = getNextDeparturesForStop(s.id);
+          return { ...s, dist, walkMin: walkMinutes(dist), nextDep: deps[0] };
+        }).sort((a, b) => a.dist - b.dist);
+
+        const starredStopObjs = nearbyStops.filter(s => state.starredStops.has(s.id));
+        const starredPlaceObjs = [...PLACES, ...state.customPlaces].filter(p => state.starredPlaces.has(p.id));
+
+        const activeBanner = state.safeRide.status !== 'idle' && state.safeRide.status !== 'completed' ? `
+          <button type="button" data-action="resume-saferide" class="w-full mb-3 p-3 rounded-2xl bg-[#4E2A84] text-white flex items-center justify-between shadow-md hover:bg-[#3B1E66] transition text-left">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-sm">🚐</div>
+              <div>
+                <div class="text-xs font-bold">Active SafeRide · ${state.safeRide.status === 'arrived' ? 'Van arrived!' : state.safeRide.status === 'in-trip' ? 'In transit' : `Arriving in ${state.safeRide.etaMin} min`}</div>
+                <div class="text-[11px] text-purple-200">${state.safeRide.driver.van} → ${(state.safeRide.dropoff || PLACES[0]).name}</div>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-purple-200"></i>
+          </button>
+        ` : '';
+
+        return `
+          <div class="p-4 pb-6">
+            ${activeBanner}
+
+            <!-- Search bar + 1-Tap SafeRide Shortcut (Prototype v2 Home B + Q2) -->
+            <div class="flex items-center gap-2 mb-3.5">
+              <button type="button" data-action="open-search" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] hover:border-[#4E2A84] flex items-center gap-2 text-left transition">
+                <i data-lucide="search" class="w-4 h-4 text-[#4E2A84] shrink-0"></i>
+                <span class="text-xs sm:text-sm font-medium text-gray-500 truncate">Where to? (Tech, SPAC...)</span>
+              </button>
+              <button type="button" data-action="open-saferide-home" class="px-3 py-2.5 rounded-2xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 transition" title="Request an NU SafeRide">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                <span>SafeRide</span>
+              </button>
+            </div>
+
+            <!-- Q1/Q4 Stop-First vs Lines Toggle -->
+            <div class="flex items-center gap-1.5 p-1 rounded-xl bg-[#F4F3F8] mb-4">
+              <button type="button" data-action="set-home-tab" data-tab="stops" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${state.homeTab === 'stops' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500 hover:text-gray-800'}">
+                Nearby Stops
+              </button>
+              <button type="button" data-action="set-home-tab" data-tab="lines" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${state.homeTab === 'lines' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500 hover:text-gray-800'}">
+                Campus Lines
+              </button>
+            </div>
+
+            <!-- Q3 Starred Stops & Places (full-size cards matching Nearby Stops) -->
+            ${(starredStopObjs.length || starredPlaceObjs.length) ? `
+              <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Starred Stops &amp; Places</span>
+                  <span class="text-[11px] font-semibold text-[#4E2A84]">${starredStopObjs.length + starredPlaceObjs.length} saved</span>
+                </div>
+                <div class="space-y-2">
+                  ${starredStopObjs.map(s => `
+                    <div class="p-3 rounded-2xl bg-[#FAF8FF] border border-[#DDD4F2] hover:border-[#4E2A84] transition flex items-center gap-3 cursor-pointer shadow-xs" data-action="open-stop" data-id="${s.id}">
+                      <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-500"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-sm font-bold text-[#181424] truncate">${s.name}</div>
+                        <div class="text-xs text-gray-500 truncate">${s.walkMin} min walk · ${s.lines.map(l => ROUTES[l].shortName).join(', ')}</div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-sm font-extrabold text-[#4E2A84]">${s.nextDep ? `${s.nextDep.etaMin} min` : '—'}</div>
+                        <div class="text-[10px] font-semibold text-gray-400">${s.nextDep ? s.nextDep.shortName : ''}</div>
+                      </div>
+                      <button type="button" data-action="star-stop" data-id="${s.id}" class="p-1.5 rounded-full hover:bg-[#EAE2F8] transition shrink-0" title="Remove from Starred">
+                        <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-500"></i>
+                      </button>
+                    </div>
+                  `).join('')}
+                  ${starredPlaceObjs.map(p => {
+                    const pDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, p.lat, p.lng);
+                    return `
+                      <div class="p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 cursor-pointer" data-action="pick-place" data-id="${p.id}">
+                        <div class="w-9 h-9 rounded-full bg-[#F3EFFA] text-[#4E2A84] flex items-center justify-center shrink-0">
+                          <i data-lucide="navigation" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="text-sm font-bold text-[#181424] truncate">${p.name}</div>
+                          <div class="text-xs text-gray-500 truncate">${p.subtitle}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="text-xs font-extrabold text-[#4E2A84]">${walkMinutes(pDist)} min</div>
+                          <div class="text-[10px] text-gray-400">walk</div>
+                        </div>
+                        <button type="button" data-action="star-place" data-id="${p.id}" class="p-1.5 rounded-full hover:bg-[#F3EFFA] transition shrink-0" title="Remove from Starred">
+                          <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-500"></i>
+                        </button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${state.homeTab === 'stops' ? `
+              <!-- NEARBY STOPS (Prototype v2 Home B primary list) -->
+              <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Nearby Stops</span>
+                  <span class="text-[11px] text-gray-400">Live GPS</span>
+                </div>
+                <div class="space-y-2">
+                  ${nearbyStops.slice(0, 5).map(s => `
+                    <div class="p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 cursor-pointer" data-action="open-stop" data-id="${s.id}">
+                      <div class="w-9 h-9 rounded-full bg-[#F3EFFA] text-[#4E2A84] flex items-center justify-center shrink-0">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-sm font-bold text-[#181424] truncate">${s.name}</div>
+                        <div class="text-xs text-gray-500 truncate">${s.walkMin} min walk · ${s.lines.map(l => ROUTES[l].shortName).join(', ')}</div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-sm font-extrabold text-[#4E2A84]">${s.nextDep ? `${s.nextDep.etaMin} min` : '—'}</div>
+                        <div class="text-[10px] font-semibold text-gray-400">${s.nextDep ? s.nextDep.shortName : ''}</div>
+                      </div>
+                      <button type="button" data-action="star-stop" data-id="${s.id}" class="p-1.5 rounded-full hover:bg-[#F3EFFA] transition shrink-0" title="Star stop">
+                        <i data-lucide="star" class="w-4 h-4 ${state.starredStops.has(s.id) ? 'fill-amber-400 text-amber-500' : 'text-gray-300'}"></i>
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- NEARBY LINES preview -->
+              <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Nearby Lines</span>
+                </div>
+                <div class="space-y-2">
+                  ${Object.values(ROUTES).map(r => {
+                    const nearest = findNearestStop(state.userLoc.lat, state.userLoc.lng, r.id);
+                    const eta = nearest.stop ? getLiveEtaToStop(r.id, nearest.stop.id) : 5;
+                    return `
+                      <button type="button" data-action="open-line" data-id="${r.id}" class="w-full p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 text-left">
+                        <div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-extrabold text-xs shrink-0" style="background:${r.color}">${r.shortName}</div>
+                        <div class="flex-1 min-w-0">
+                          <div class="text-sm font-bold text-[#181424] truncate">${r.name}</div>
+                          <div class="text-xs text-gray-500 truncate">Next at ${nearest.stop ? nearest.stop.name : 'Campus'}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="text-sm font-extrabold" style="color:${r.color}">${eta} min</div>
+                          <div class="text-[10px] text-gray-400">Live</div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : `
+              <!-- ALL CAMPUS LINES VIEW -->
+              <div class="space-y-2.5 mb-4">
+                ${Object.values(ROUTES).map(r => {
+                  const buses = state.vehicles.filter(v => v.routeId === r.id);
+                  const nearest = findNearestStop(state.userLoc.lat, state.userLoc.lng, r.id);
+                  const eta = nearest.stop ? getLiveEtaToStop(r.id, nearest.stop.id) : 4;
+                  return `
+                    <button type="button" data-action="open-line" data-id="${r.id}" class="w-full p-3.5 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition text-left">
+                      <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl text-white flex items-center justify-center font-extrabold text-xs shrink-0" style="background:${r.color}">${r.shortName}</div>
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-[#181424]">${r.name}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F3EFFA] text-[#4E2A84]">${buses.length} live</span>
+                          </div>
+                          <div class="text-xs text-gray-500 mt-0.5">${r.directions[0].stops.length} Evanston stops · Every ${r.frequencyMin} min</div>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-sm font-extrabold" style="color:${r.color}">${eta} min</div>
+                          <div class="text-[10px] text-gray-400">nearest</div>
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+
+            <!-- In-App SafeRide Card (Q2 Finding: SafeRide right inside NU Transit) -->
+            <div class="p-4 rounded-2xl bg-[#4E2A84] text-white shadow-md">
+              <div class="flex items-start gap-3 mb-3">
+                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-bold">Need a SafeRide?</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${state.nightMode ? 'bg-emerald-400/20 text-emerald-200' : 'bg-amber-400/20 text-amber-200'}">
+                      ${state.nightMode ? 'Active · 7 PM–3 AM' : 'Opens at 7 PM'}
+                    </span>
+                  </div>
+                  <p class="text-xs text-purple-100/90 mt-0.5">Book a free NU SafeRide van right here in NU Transit — no second app needed.</p>
+                </div>
+              </div>
+              <button type="button" data-action="open-saferide-home" class="w-full py-2.5 rounded-xl bg-white hover:bg-purple-50 text-[#4E2A84] font-bold text-xs transition shadow-sm">
+                ${state.nightMode ? 'Request a SafeRide Now' : 'Schedule a SafeRide for Tonight'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSearchView() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const startName = state.trip.start ? state.trip.start.name : state.userLoc.shortName;
+        const destName = state.trip.destination ? state.trip.destination.name : '';
+
+        const stopAsPlaces = STOPS.map(s => ({
+          id: 'stop-' + s.id,
+          stopId: s.id,
+          name: s.name,
+          subtitle: `${s.lines.map(l => ROUTES[l].shortName).join(', ')} Stop · ${s.subtitle}`,
+          lat: s.lat,
+          lng: s.lng,
+          isStop: true,
+          dist: haversineMiles(state.userLoc.lat, state.userLoc.lng, s.lat, s.lng) * 1.22,
+          starred: state.starredStops.has(s.id),
+          recent: false
+        }));
+        let candidates = [
+          ...PLACES.map(p => ({
+            ...p,
+            dist: haversineMiles(state.userLoc.lat, state.userLoc.lng, p.lat, p.lng) * 1.22,
+            starred: state.starredPlaces.has(p.id),
+            recent: state.recentPlaces.includes(p.id)
+          })),
+          ...stopAsPlaces
+        ];
+
+        if (state.searchFilter === 'starred') candidates = candidates.filter(c => c.starred);
+        if (state.searchFilter === 'recent') candidates = candidates.filter(c => c.recent);
+        if (q) {
+          candidates = candidates.filter(c =>
+            c.name.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q)
+          );
+        }
+
+        return `
+          <div class="p-4 pb-6">
+            <div class="flex items-center gap-2 mb-3">
+              <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424]">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <h2 class="text-base font-bold text-[#181424]">Plan a trip</h2>
+            </div>
+
+            <!-- Start / Destination Card (Screens 8, 9, 15) -->
+            <div class="p-3 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] mb-3 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#4E2A84] shrink-0"></span>
+                <button type="button" data-action="focus-field" data-field="start" class="flex-1 text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold ${state.searchField === 'start' ? 'bg-white border border-[#4E2A84] text-[#181424]' : 'text-gray-600 hover:bg-white/70'}">
+                  <span class="block text-[10px] font-bold uppercase text-gray-400">Start</span>
+                  ${startName}
+                </button>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full border-2 border-[#4E2A84] bg-white shrink-0"></span>
+                <div class="flex-1 relative">
+                  <input id="search-input" type="text" value="${state.searchQuery.replace(/"/g, '&quot;')}" placeholder="${state.searchField === 'start' ? 'Search starting point or address...' : 'Building or any Evanston address (e.g. 1815 Chicago Ave)...'}" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-[#4E2A84] text-sm font-medium text-[#181424] focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Filter Pills -->
+            <div class="flex items-center gap-2 mb-3">
+              <button type="button" data-action="set-search-filter" data-filter="all" class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.searchFilter === 'all' ? 'bg-[#4E2A84] text-white' : 'bg-[#F4F3F8] text-gray-600 hover:bg-[#EAE5F5]'}">All Campus</button>
+              <button type="button" data-action="set-search-filter" data-filter="starred" class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.searchFilter === 'starred' ? 'bg-[#4E2A84] text-white' : 'bg-[#F4F3F8] text-gray-600 hover:bg-[#EAE5F5]'}">★ Starred (${state.starredPlaces.size})</button>
+              <button type="button" data-action="set-search-filter" data-filter="recent" class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.searchFilter === 'recent' ? 'bg-[#4E2A84] text-white' : 'bg-[#F4F3F8] text-gray-600 hover:bg-[#EAE5F5]'}">Recent</button>
+            </div>
+
+            ${state.searchField === 'start' ? `
+              <button type="button" data-action="use-current-loc" class="w-full mb-2.5 p-3 rounded-2xl bg-[#F3EFFA] border border-[#E2D8F5] flex items-center gap-3 text-left hover:border-[#4E2A84] transition">
+                <div class="w-8 h-8 rounded-full bg-[#4E2A84] text-white flex items-center justify-center">
+                  <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-[#4E2A84]">Use Current Location</div>
+                  <div class="text-[11px] text-gray-500">${state.userLoc.name}</div>
+                </div>
+              </button>
+            ` : ''}
+
+            ${q.length >= 3 ? (() => {
+              if (state.geocodeLoading) {
+                return `<div class="mb-3 px-3 py-2.5 rounded-2xl bg-[#F3EFFA] text-xs font-semibold text-[#4E2A84] flex items-center gap-2"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i>Looking up "${state.searchQuery}" in Evanston...</div>`;
+              }
+              if (state.geocodeResults.length) {
+                return `
+                  <div class="mb-3 space-y-1.5">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-[#4E2A84]">Evanston Address Matches</div>
+                    ${state.geocodeResults.map((g, gi) => {
+                      const gDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, g.lat, g.lng) * 1.22;
+                      return `
+                        <button type="button" data-action="select-geocode-result" data-idx="${gi}" class="w-full p-3 rounded-2xl bg-[#F3EFFA] border border-[#4E2A84]/40 hover:border-[#4E2A84] transition flex items-center gap-3 text-left">
+                          <div class="w-8 h-8 rounded-full bg-[#4E2A84] text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div class="text-xs font-extrabold text-[#181424] truncate">${g.name}</div>
+                            <div class="text-[11px] text-gray-600 truncate">${g.subtitle} · ${gDist.toFixed(2)} mi</div>
+                          </div>
+                          <i data-lucide="chevron-right" class="w-4 h-4 text-[#4E2A84] shrink-0"></i>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                `;
+              }
+              const customAddr = parseCustomEvanstonAddress(state.searchQuery);
+              if (!customAddr) return '';
+              const cDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, customAddr.lat, customAddr.lng) * 1.22;
+              return `
+                <button type="button" data-action="select-custom-address" class="w-full mb-3 p-3 rounded-2xl bg-[#F3EFFA] border border-[#4E2A84]/40 hover:border-[#4E2A84] transition flex items-center gap-3 text-left">
+                  <div class="w-8 h-8 rounded-full bg-[#4E2A84] text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-extrabold text-[#4E2A84] truncate">Route to "${customAddr.name}"</div>
+                    <div class="text-[11px] text-gray-600 truncate">${customAddr.subtitle} · ${cDist.toFixed(2)} mi</div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-[#4E2A84] shrink-0"></i>
+                </button>
+              `;
+            })() : ''}
+
+            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Evanston Addresses &amp; Campus Places</div>
+            <div class="space-y-1.5">
+              ${candidates.length ? candidates.map(p => `
+                <div class="p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 cursor-pointer" data-action="select-search-place" data-id="${p.id}">
+                  <div class="w-8 h-8 rounded-full bg-[#F3EFFA] text-[#4E2A84] flex items-center justify-center shrink-0">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-bold text-[#181424] truncate">${p.name}</div>
+                    <div class="text-xs text-gray-500 truncate">${p.subtitle}</div>
+                  </div>
+                  <div class="text-xs font-semibold text-gray-400 shrink-0">${p.dist.toFixed(1)} mi</div>
+                  <button type="button" data-action="star-place" data-id="${p.id}" class="p-1.5 rounded-full hover:bg-[#F3EFFA] transition shrink-0" title="Star destination">
+                    <i data-lucide="star" class="w-4 h-4 ${p.starred ? 'fill-amber-400 text-amber-500' : 'text-gray-300'}"></i>
+                  </button>
+                </div>
+              `).join('') : `
+                <div class="p-6 text-center text-xs text-gray-500 bg-[#F4F3F8] rounded-2xl">
+                  No campus places match "${state.searchQuery}". Try "Tech", "SPAC", "Main Library", or "Ryan Field".
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTripOptionsView() {
+        const startObj = state.trip.start || state.userLoc;
+        const destObj = state.trip.destination || PLACES[0];
+        const isStarred = state.starredPlaces.has(destObj.id);
+
+        return `
+          <div class="p-4 pb-6">
+            <div class="flex items-center gap-2 mb-3">
+              <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424]">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <h2 class="text-base font-bold text-[#181424]">Trip options</h2>
+            </div>
+
+            <!-- Start / Destination Summary Card (Prototype v2 Screens 3-4) -->
+            <div class="p-3.5 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] mb-4 flex items-center gap-2">
+              <div class="flex-1 min-w-0 space-y-2">
+                <button type="button" data-action="open-search-start" class="w-full flex items-center gap-2 text-left">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#4E2A84] shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold uppercase text-gray-400">Start</div>
+                    <div class="text-xs font-bold text-[#181424] truncate">${startObj.shortName || startObj.name}</div>
+                  </div>
+                </button>
+                <div class="h-px bg-[#E6E2F0]"></div>
+                <button type="button" data-action="open-search" class="w-full flex items-center gap-2 text-left">
+                  <span class="w-2.5 h-2.5 rounded-full border-2 border-[#4E2A84] bg-white shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold uppercase text-gray-400">Destination</div>
+                    <div class="text-xs font-bold text-[#181424] truncate">${destObj.name}</div>
+                  </div>
+                </button>
+              </div>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <button type="button" data-action="star-place" data-id="${destObj.id}" class="w-8 h-8 rounded-full bg-white border border-[#E6E2F0] flex items-center justify-center hover:border-[#4E2A84] transition" title="Star destination">
+                  <i data-lucide="star" class="w-4 h-4 ${isStarred ? 'fill-amber-400 text-amber-500' : 'text-gray-400'}"></i>
+                </button>
+                <button type="button" data-action="swap-trip" class="w-8 h-8 rounded-full bg-white border border-[#E6E2F0] flex items-center justify-center hover:border-[#4E2A84] text-gray-600 transition" title="Swap start and destination">
+                  <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- ROUTES (Fastest first) -->
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Routes</span>
+              <span class="text-[11px] font-medium text-gray-400">Fastest first</span>
+            </div>
+
+            <div class="space-y-2 mb-4">
+              ${state.trip.options.map((opt, idx) => {
+                const selected = idx === state.trip.selectedOptionIdx;
+                const iconName = opt.type === 'walk' ? 'footprints' : 'bus';
+                return `
+                  <div class="p-3 rounded-2xl border transition cursor-pointer ${selected ? 'bg-[#F3EFFA] border-[#4E2A84] shadow-sm' : 'bg-white border-[#E6E2F0] hover:border-[#4E2A84]'}" data-action="select-trip-option" data-idx="${idx}">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${selected ? 'bg-[#4E2A84] text-white' : 'bg-[#F3EFFA] text-[#4E2A84]'}">
+                        <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-sm font-bold text-[#181424]">${opt.title}</span>
+                          ${opt.fasterBadge ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">${opt.fasterBadge}</span>` : ''}
+                        </div>
+                        <div class="text-xs text-gray-500 truncate">${opt.subtitle}</div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-sm font-extrabold text-[#4E2A84]">${opt.totalMin} min</div>
+                      </div>
+                      <button type="button" data-action="open-directions" data-idx="${idx}" class="px-2.5 py-1.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white text-[11px] font-bold transition shrink-0">
+                        Go
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Signature SafeRide A In-App Card (exact match to Prototype v2) -->
+            <div class="p-4 rounded-2xl bg-[#4E2A84] text-white shadow-md">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="car-front" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                  <div class="text-sm font-bold">Take a SafeRide?</div>
+                  <div class="text-xs text-purple-100/90">Book a ride right here in NU Transit</div>
+                </div>
+              </div>
+              <button type="button" data-action="open-saferide-trip" class="w-full py-2.5 rounded-xl bg-white hover:bg-purple-50 text-[#4E2A84] font-bold text-xs transition shadow-sm">
+                Schedule a SafeRide
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDirectionsView() {
+        const opt = state.trip.options[state.trip.selectedOptionIdx] || state.trip.options[0];
+        const destObj = state.trip.destination || PLACES[0];
+        const activeIdx = state.trip.activeStepIdx;
+
+        return `
+          <div class="p-4 pb-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424] shrink-0">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <div class="min-w-0">
+                  <h2 class="text-base font-bold text-[#181424] truncate">${opt.title}</h2>
+                  <p class="text-xs text-gray-500 truncate">To ${destObj.name}</p>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-[#4E2A84] text-white text-xs font-extrabold shrink-0">${opt.totalMin} min</span>
+            </div>
+
+            <!-- Step-by-Step Timeline (matching Directions — step by step.jpg) -->
+            <div class="p-3.5 rounded-2xl bg-white border border-[#E6E2F0] mb-4">
+              <div class="space-y-4">
+                ${opt.steps.map((step, i) => {
+                  const done = i < activeIdx;
+                  const current = i === activeIdx;
+                  return `
+                    <div class="flex items-start gap-3 cursor-pointer" data-action="set-step" data-idx="${i}">
+                      <div class="flex flex-col items-center">
+                        <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-700' : current ? 'bg-[#4E2A84] text-white shadow-sm' : 'bg-[#F3EFFA] text-[#4E2A84]'}">
+                          <i data-lucide="${done ? 'check' : step.icon}" class="w-3.5 h-3.5"></i>
+                        </div>
+                        ${i < opt.steps.length - 1 ? `<div class="w-0.5 h-7 mt-1 ${done ? 'bg-emerald-300' : 'bg-[#E6E2F0]'}"></div>` : ''}
+                      </div>
+                      <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-bold ${current ? 'text-[#4E2A84]' : 'text-[#181424]'}">${step.title}</span>
+                          <span class="text-[11px] font-semibold text-gray-400 shrink-0">${step.time}</span>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-0.5">${step.detail}</div>
+                        ${step.live ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Live GPS</span>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Interactive Navigation Controls -->
+            <div class="flex gap-2">
+              <button type="button" data-action="next-step" class="flex-1 py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition">
+                ${activeIdx < opt.steps.length - 1 ? 'Next Step →' : 'Arrived! Back to Home'}
+              </button>
+              <button type="button" data-action="open-saferide-trip" class="px-3.5 py-2.5 rounded-xl bg-[#F3EFFA] hover:bg-[#E7DFF7] text-[#4E2A84] font-bold text-xs transition">
+                Switch to SafeRide
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStopDetailView() {
+        const stop = getStopById(state.selectedStopId) || STOPS[0];
+        const isStarred = state.starredStops.has(stop.id);
+        const dist = haversineMiles(state.userLoc.lat, state.userLoc.lng, stop.lat, stop.lng);
+        const allDeps = getNextDeparturesForStop(stop.id);
+        const filteredDeps = state.stopLineFilter === 'all'
+          ? allDeps
+          : allDeps.filter(d => d.routeId === state.stopLineFilter);
+
+        return `
+          <div class="p-4 pb-6">
+            <!-- Header (matching Screens 10-14 of Prototype v2) -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424] shrink-0 mt-0.5">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <div class="min-w-0">
+                  <h2 class="text-base font-extrabold text-[#181424] leading-tight">${stop.name}</h2>
+                  <p class="text-xs text-gray-500 mt-0.5">${stop.subtitle} · ${walkMinutes(dist)} min walk</p>
+                </div>
+              </div>
+              <button type="button" data-action="star-stop" data-id="${stop.id}" class="w-9 h-9 rounded-full bg-[#F3EFFA] hover:bg-[#E7DFF7] flex items-center justify-center shrink-0 transition" title="Star stop">
+                <i data-lucide="star" class="w-4 h-4 ${isStarred ? 'fill-amber-400 text-amber-500' : 'text-[#4E2A84]'}"></i>
+              </button>
+            </div>
+
+            <!-- Route Filter Pills -->
+            <div class="flex items-center gap-1.5 flex-wrap mb-4">
+              <button type="button" data-action="filter-stop-line" data-line="all" class="px-3 py-1 rounded-full text-xs font-bold transition ${state.stopLineFilter === 'all' ? 'bg-[#4E2A84] text-white' : 'bg-[#F3EFFA] text-[#4E2A84]'}">All lines</button>
+              ${stop.lines.map(lineId => {
+                const r = ROUTES[lineId];
+                const active = state.stopLineFilter === lineId;
+                return `
+                  <button type="button" data-action="filter-stop-line" data-line="${lineId}" class="px-3 py-1 rounded-full text-xs font-bold transition ${active ? 'text-white' : 'bg-[#F3EFFA] text-[#4E2A84]'}" style="${active ? `background:${r.color}` : ''}">${r.name}</button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Departures List -->
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Next Departures</span>
+              <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Live updates</span>
+            </div>
+
+            <div class="space-y-2 mb-4">
+              ${filteredDeps.map(d => `
+                <button type="button" data-action="open-line" data-id="${d.routeId}" class="w-full p-3 rounded-2xl bg-white border border-[#E6E2F0] hover:border-[#4E2A84] transition flex items-center gap-3 text-left">
+                  <div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-extrabold text-xs shrink-0" style="background:${d.color}">${d.shortName}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-bold text-[#181424] truncate">${d.routeName}</div>
+                    <div class="text-xs text-gray-500 truncate">${d.direction}</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-sm font-extrabold" style="color:${d.color}">${d.etaMin} min</div>
+                    <div class="text-[10px] font-semibold ${d.live ? 'text-emerald-600' : 'text-gray-400'}">${d.live ? 'Live GPS' : 'Scheduled'}</div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Action buttons (matching bottom of Screens 10-14) -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-action="directions-to-stop" data-id="${stop.id}" class="py-2.5 px-3 rounded-xl bg-[#F4F3F8] hover:bg-[#EAE5F5] text-[#181424] text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-[#4E2A84]"></i>
+                Walk to stop
+              </button>
+              <button type="button" data-action="saferide-from-stop" data-id="${stop.id}" class="py-2.5 px-3 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                SafeRide here
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLineDetailView() {
+        const route = ROUTES[state.selectedLineId] || ROUTES.intercampus;
+        const dir = route.directions[state.selectedLineDir] || route.directions[0];
+        const buses = state.vehicles.filter(v => v.routeId === route.id);
+        const firstStop = getStopById(dir.stops[0]);
+        const nextStopEta = firstStop ? getLiveEtaToStop(route.id, firstStop.id) : 3;
+
+        return `
+          <div class="p-4 pb-6">
+            <!-- Header (matching Screen 5: Line Detail) -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424] shrink-0">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <div class="min-w-0">
+                  <h2 class="text-base font-extrabold text-[#181424] truncate">${route.name}</h2>
+                  <p class="text-xs text-gray-500">${route.badge} · Every ${route.frequencyMin} min</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold text-white shrink-0" style="background:${route.color}">${buses.length} live</span>
+            </div>
+
+            <!-- Direction Toggle -->
+            <div class="flex gap-1.5 p-1 rounded-xl bg-[#F4F3F8] mb-3">
+              ${route.directions.map((d, i) => `
+                <button type="button" data-action="set-line-dir" data-idx="${i}" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold transition truncate ${state.selectedLineDir === i ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500'}">
+                  ${d.shortLabel || d.label.split(' ')[0]}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Live Bus Status Banner -->
+            <div class="p-3 rounded-2xl bg-[#F3EFFA] border border-[#E2D8F5] mb-4 flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-extrabold shrink-0" style="background:${route.color}">${route.shortName}</div>
+              <div class="text-xs">
+                <div class="font-bold text-[#4E2A84]">Bus #${buses[0] ? buses[0].busNum : '402'} active on route</div>
+                <div class="text-gray-600">${dir.label} · Next stop in ${nextStopEta} min</div>
+              </div>
+            </div>
+
+            <!-- Vertical Stop Timeline -->
+            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Stops along this line</div>
+            <div class="p-3 rounded-2xl bg-white border border-[#E6E2F0] space-y-3">
+              ${dir.stops.map((sid, idx) => {
+                const s = getStopById(sid);
+                if (!s) return '';
+                const eta = getLiveEtaToStop(route.id, sid);
+                const isNext = idx === 1;
+                return `
+                  <div class="flex items-center gap-3 cursor-pointer group" data-action="open-stop" data-id="${s.id}">
+                    <div class="flex flex-col items-center">
+                      <span class="w-3 h-3 rounded-full border-2 ${isNext ? 'bg-[#4E2A84] border-[#4E2A84]' : 'bg-white border-[#4E2A84]'}"></span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-[#181424] group-hover:text-[#4E2A84] truncate">${s.name}</span>
+                        ${isNext ? `<span class="px-1.5 py-0.5 rounded-full bg-[#4E2A84] text-white text-[9px] font-bold">Next</span>` : ''}
+                      </div>
+                      <div class="text-[11px] text-gray-400 truncate">${s.subtitle}</div>
+                    </div>
+                    <div class="text-xs font-extrabold shrink-0" style="color:${route.color}">${eta} min</div>
+                    <button type="button" data-action="star-stop" data-id="${s.id}" class="p-1 rounded-full hover:bg-[#F3EFFA]">
+                      <i data-lucide="star" class="w-3.5 h-3.5 ${state.starredStops.has(s.id) ? 'fill-amber-400 text-amber-500' : 'text-gray-300'}"></i>
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSafeRideFormView() {
+        const sr = state.safeRide;
+        const pickup = sr.pickup || state.userLoc;
+        const dropoff = sr.dropoff || PLACES[0];
+
+        return `
+          <div class="p-4 pb-6">
+            <div class="flex items-center gap-2 mb-3">
+              <button type="button" data-action="go-back" class="w-8 h-8 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] flex items-center justify-center text-[#181424]">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <div>
+                <h2 class="text-base font-extrabold text-[#181424]">Request a SafeRide</h2>
+                <p class="text-[11px] text-gray-500">Free NU van · Daily 7:00 PM – 3:00 AM</p>
+              </div>
+            </div>
+
+            <!-- Pickup & Dropoff selectors (Screen 6) -->
+            <div class="p-3.5 rounded-2xl bg-[#F4F3F8] border border-[#E6E2F0] mb-3.5 space-y-2.5">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Pickup</label>
+                <select id="sr-pickup-select" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2F0] text-xs font-bold text-[#181424] focus:outline-none focus:border-[#4E2A84]">
+                  <option value="current" ${pickup.id === 'current' ? 'selected' : ''}>Current location (${state.userLoc.lat.toFixed(4)}, ${state.userLoc.lng.toFixed(4)})</option>
+                  ${PLACES.map(p => `<option value="${p.id}" ${pickup.id === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Dropoff</label>
+                <select id="sr-dropoff-select" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2F0] text-xs font-bold text-[#181424] focus:outline-none focus:border-[#4E2A84]">
+                  ${PLACES.map(p => `<option value="${p.id}" ${dropoff.id === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <!-- When: Now vs Later -->
+            <div class="mb-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">When</div>
+              <div class="flex gap-1.5 p-1 rounded-xl bg-[#F4F3F8]">
+                <button type="button" data-action="sr-when" data-val="now" class="flex-1 py-2 rounded-lg text-xs font-bold transition ${sr.when === 'now' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500'}">Now ${state.nightMode ? '(~4 min)' : '(After 7 PM)'}</button>
+                <button type="button" data-action="sr-when" data-val="later" class="flex-1 py-2 rounded-lg text-xs font-bold transition ${sr.when === 'later' ? 'bg-white text-[#4E2A84] shadow-sm' : 'text-gray-500'}">Later</button>
+              </div>
+              ${sr.when === 'later' ? `
+                <select id="sr-later-time" class="mt-2 w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2F0] text-xs font-semibold text-[#181424]">
+                  ${['7:30 PM', '8:30 PM', '9:30 PM', '10:30 PM', '11:00 PM', '12:00 AM', '1:00 AM'].map(t => `<option value="${t}" ${sr.laterTime === t ? 'selected' : ''}>Schedule for ${t}</option>`).join('')}
+                </select>
+              ` : ''}
+              ${!state.nightMode && sr.when === 'now' ? `
+                <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium">
+                  SafeRide runs 7:00 PM – 3:00 AM. You can still test booking right now or toggle Night Mode in the top bar.
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Riders Stepper & Accessibility -->
+            <div class="p-3.5 rounded-2xl bg-white border border-[#E6E2F0] mb-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="users" class="w-4 h-4 text-[#4E2A84]"></i>
+                  <span class="text-xs font-bold text-[#181424]">Riders</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" data-action="sr-riders" data-delta="-1" class="w-7 h-7 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] font-bold text-sm text-[#4E2A84] flex items-center justify-center">−</button>
+                  <span class="text-sm font-extrabold w-4 text-center">${sr.riders}</span>
+                  <button type="button" data-action="sr-riders" data-delta="1" class="w-7 h-7 rounded-full bg-[#F4F3F8] hover:bg-[#EAE5F5] font-bold text-sm text-[#4E2A84] flex items-center justify-center">+</button>
+                </div>
+              </div>
+              <div class="h-px bg-[#F0EDF7]"></div>
+              <label class="flex items-center justify-between cursor-pointer">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="accessibility" class="w-4 h-4 text-[#4E2A84]"></i>
+                  <span class="text-xs font-semibold text-gray-700">Wheelchair-accessible van</span>
+                </div>
+                <input id="sr-accessible" type="checkbox" ${sr.accessible ? 'checked' : ''} class="w-4 h-4 accent-[#4E2A84] rounded" />
+              </label>
+              <div class="h-px bg-[#F0EDF7]"></div>
+              <input id="sr-note" type="text" value="${sr.note.replace(/"/g, '&quot;')}" placeholder="Pickup note (e.g. Waiting by Sheridan entrance)" class="w-full px-3 py-2 rounded-xl bg-[#F4F3F8] text-xs text-[#181424] focus:outline-none focus:ring-2 focus:ring-[#4E2A84]/30" />
+            </div>
+
+            <div class="text-[11px] text-gray-400 mb-3">
+              Coverage: Central St to South Blvd · Green Bay Rd to Lake Michigan (pickup or drop-off at a campus building).
+            </div>
+
+            <button type="button" data-action="submit-saferide" class="w-full py-3 rounded-2xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-sm shadow-md transition">
+              Request SafeRide
+            </button>
+          </div>
+        `;
+      }
+
+      function renderSafeRideActiveView() {
+        const sr = state.safeRide;
+        const pickup = sr.pickup || state.userLoc;
+        const dropoff = sr.dropoff || PLACES[0];
+
+        const statusMap = {
+          matching: { title: 'Finding a SafeRide van...', badge: 'Dispatching', sub: 'Connecting to nearest available NU van', etaText: 'Matching...' },
+          enroute: { title: 'SafeRide requested', badge: 'Driver en route', sub: `${sr.driver.van} is heading to your pickup`, etaText: `Arriving in ${sr.etaMin} min` },
+          arrived: { title: 'Your SafeRide is here!', badge: 'Arrived', sub: `Meet ${sr.driver.name} outside ${pickup.shortName || pickup.name}`, etaText: 'Waiting at pickup' },
+          'in-trip': { title: 'On your way safely', badge: 'In transit', sub: `Heading to ${dropoff.name}`, etaText: `${sr.etaMin} min to dropoff` },
+          completed: { title: 'Arrived safely!', badge: 'Completed', sub: `Dropped off at ${dropoff.name}`, etaText: 'Trip complete' }
+        };
+        const info = statusMap[sr.status] || statusMap.enroute;
+
+        return `
+          <div class="p-4 pb-6">
+            <!-- Header (matching Screen 7: SafeRide Requested) -->
+            <div class="flex items-center gap-3 mb-3.5">
+              <div class="w-10 h-10 rounded-full bg-[#4E2A84] text-white flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-base font-extrabold text-[#181424] truncate">${info.title}</h2>
+                </div>
+                <p class="text-xs text-gray-500">${info.sub}</p>
+              </div>
+            </div>
+
+            <!-- Live ETA Lavender Banner -->
+            <div class="p-3.5 rounded-2xl bg-[#F3EFFA] border border-[#E2D8F5] mb-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="clock" class="w-4 h-4 text-[#4E2A84]"></i>
+                <div>
+                  <div class="text-xs font-extrabold text-[#4E2A84]">${info.etaText}</div>
+                  <div class="text-[11px] text-gray-600">${sr.riders} rider${sr.riders > 1 ? 's' : ''}${sr.accessible ? ' · Accessible van' : ''}${sr.when === 'later' ? ` · Scheduled ${sr.laterTime}` : ''}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-white text-[#4E2A84] text-[10px] font-extrabold border border-[#E2D8F5]">${info.badge}</span>
+            </div>
+
+            <!-- Driver Card -->
+            <div class="p-3.5 rounded-2xl bg-white border border-[#E6E2F0] mb-3.5 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#EAE5F5] text-[#4E2A84] font-extrabold text-sm flex items-center justify-center shrink-0">${sr.driver.name.slice(0,2)}</div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-bold text-[#181424]">${sr.driver.name} · <span class="text-amber-500">★ ${sr.driver.rating}</span></div>
+                <div class="text-xs text-gray-500 truncate">${sr.driver.van} · ${sr.driver.vehicle}</div>
+                <div class="text-[11px] font-semibold text-[#4E2A84] mt-0.5">Plate: ${sr.driver.plate}</div>
+              </div>
+              <button type="button" data-action="open-msg-modal" class="w-9 h-9 rounded-full bg-[#F3EFFA] hover:bg-[#E7DFF7] text-[#4E2A84] flex items-center justify-center shrink-0 transition" title="Message driver">
+                <i data-lucide="message-square" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Pickup / Dropoff Summary -->
+            <div class="p-3.5 rounded-2xl bg-white border border-[#E6E2F0] mb-4 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#4E2A84] shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="text-[10px] font-bold uppercase text-gray-400">Pickup</div>
+                  <div class="text-xs font-bold text-[#181424] truncate">${pickup.name}</div>
+                </div>
+              </div>
+              <div class="h-px bg-[#F0EDF7]"></div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full border-2 border-[#4E2A84] bg-white shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="text-[10px] font-bold uppercase text-gray-400">Dropoff</div>
+                  <div class="text-xs font-bold text-[#181424] truncate">${dropoff.name}</div>
+                </div>
+              </div>
+              ${sr.messages.length ? `
+                <div class="pt-2 border-t border-[#F0EDF7]">
+                  <div class="text-[10px] font-bold uppercase text-gray-400 mb-1">Sent to driver</div>
+                  <div class="text-xs text-[#4E2A84] font-medium">"${sr.messages[sr.messages.length - 1]}"</div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-2">
+              <button type="button" data-action="advance-saferide" class="w-full py-2.5 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white font-bold text-xs transition shadow-sm">
+                ${sr.status === 'completed' ? 'Done — Return Home' : 'Fast-Forward Ride Stage (Demo) →'}
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-action="go-home-keep-ride" class="py-2.5 rounded-xl bg-[#F4F3F8] hover:bg-[#EAE5F5] text-[#181424] font-bold text-xs transition">
+                  Minimize
+                </button>
+                <button type="button" data-action="cancel-saferide" class="py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition">
+                  Cancel Ride
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 7. MASTER RENDER & EVENT DELEGATION
+      // =========================================================================
+      function updateTopBarUI() {
+        const moveBtn = document.getElementById('btn-move-me');
+        const moveBanner = document.getElementById('move-me-banner');
+        const moveLabel = document.getElementById('move-me-label');
+        if (state.moveMeActive) {
+          moveBtn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+          moveBtn.classList.remove('bg-white/10');
+          moveLabel.textContent = 'Tap Map...';
+          moveBanner.classList.remove('hidden');
+        } else {
+          moveBtn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+          moveBtn.classList.add('bg-white/10');
+          moveLabel.textContent = 'Move Me';
+          moveBanner.classList.add('hidden');
+        }
+
+        document.getElementById('time-mode-label').textContent = state.nightMode ? '10:15 PM' : '2:15 PM';
+        const timeIcon = document.getElementById('time-mode-icon');
+        timeIcon.setAttribute('data-lucide', state.nightMode ? 'moon' : 'sun');
+
+      }
+
+      function renderCurrentView() {
+        const container = document.getElementById('sheet-content');
+        let html = '';
+        if (state.view === 'home') html = renderHomeView();
+        else if (state.view === 'search') html = renderSearchView();
+        else if (state.view === 'trip-options') html = renderTripOptionsView();
+        else if (state.view === 'directions') html = renderDirectionsView();
+        else if (state.view === 'stop-detail') html = renderStopDetailView();
+        else if (state.view === 'line-detail') html = renderLineDetailView();
+        else if (state.view === 'saferide-form') html = renderSafeRideFormView();
+        else if (state.view === 'saferide-active') html = renderSafeRideActiveView();
+
+        container.innerHTML = `<div class="view-animate">${html}</div>`;
+
+        // Floating map controls visibility
+        const mapBack = document.getElementById('map-back-btn');
+        const mapSearch = document.getElementById('map-search-pill');
+        const mapLegend = document.getElementById('map-legend');
+        mapSearch.classList.add('hidden');
+        // Update map layers for active view (only show live lines/buses when a stop, line, or transit trip is active)
+        renderBaseRoutes();
+        renderLiveVehicles();
+        renderStopsOnMap();
+        renderTripOverlayOnMap();
+        renderSafeRideOnMap();
+
+        const visibleRouteIds = getVisibleRouteIds();
+        if (state.view === 'home') {
+          mapBack.classList.add('hidden');
+        } else {
+          mapBack.classList.remove('hidden');
+        }
+        if (mapLegend) {
+          if (visibleRouteIds.length) {
+            mapLegend.innerHTML = visibleRouteIds.map(id => {
+              const r = ROUTES[id];
+              return `<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${r.color}"></span>${r.shortName}</span>`;
+            }).join('');
+            mapLegend.className = 'flex absolute top-3 left-14 z-[440] bg-white/95 backdrop-blur border border-[#E6E2F0] rounded-full px-2.5 py-1.5 shadow-sm items-center gap-2.5 text-[10px] font-bold text-gray-700';
+          } else if (state.view === 'home') {
+            mapLegend.innerHTML = '<span class="text-[#4E2A84]">Tap a stop to view live lines</span>';
+            mapLegend.className = 'flex absolute top-3 left-3 z-[440] bg-white/95 backdrop-blur border border-[#E6E2F0] rounded-full px-3 py-1.5 shadow-sm items-center gap-1.5 text-[10px] font-bold';
+          } else {
+            mapLegend.className = 'hidden';
+          }
+        }
+
+        // Bind dynamic inputs
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+          searchInput.addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            triggerLiveGeocode(state.searchQuery);
+            renderCurrentView();
+          });
+        }
+        const srPickup = document.getElementById('sr-pickup-select');
+        if (srPickup) {
+          srPickup.addEventListener('change', (e) => {
+            state.safeRide.pickup = e.target.value === 'current' ? state.userLoc : getPlaceById(e.target.value);
+            renderSafeRideOnMap();
+          });
+        }
+        const srDropoff = document.getElementById('sr-dropoff-select');
+        if (srDropoff) {
+          srDropoff.addEventListener('change', (e) => {
+            state.safeRide.dropoff = getPlaceById(e.target.value);
+            renderSafeRideOnMap();
+          });
+        }
+        const srLater = document.getElementById('sr-later-time');
+        if (srLater) {
+          srLater.addEventListener('change', (e) => { state.safeRide.laterTime = e.target.value; });
+        }
+        const srAcc = document.getElementById('sr-accessible');
+        if (srAcc) {
+          srAcc.addEventListener('change', (e) => { state.safeRide.accessible = e.target.checked; });
+        }
+        const srNote = document.getElementById('sr-note');
+        if (srNote) {
+          srNote.addEventListener('input', (e) => { state.safeRide.note = e.target.value; });
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Single delegated click handler for all sheet buttons
+      document.getElementById('sheet-content').addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+
+        // Prevent bubbling when clicking nested star or Go button
+        if (action === 'star-stop' || action === 'star-place' || action === 'open-directions') {
+          e.stopPropagation();
+        }
+
+        if (action === 'open-search') openSearch('destination');
+        else if (action === 'open-search-start') openSearch('start');
+        else if (action === 'go-back') goBack();
+        else if (action === 'set-home-tab') {
+          state.homeTab = target.dataset.tab;
+          renderCurrentView();
+        }
+        else if (action === 'open-stop') openStopDetail(target.dataset.id);
+        else if (action === 'open-line') openLineDetail(target.dataset.id);
+        else if (action === 'star-stop') toggleStarStop(target.dataset.id);
+        else if (action === 'star-place') toggleStarPlace(target.dataset.id);
+        else if (action === 'pick-place') {
+          const p = getPlaceById(target.dataset.id);
+          if (p) selectDestination(p);
+        }
+        else if (action === 'focus-field') {
+          state.searchField = target.dataset.field;
+          state.searchQuery = '';
+          renderCurrentView();
+        }
+        else if (action === 'set-search-filter') {
+          state.searchFilter = target.dataset.filter;
+          renderCurrentView();
+        }
+        else if (action === 'use-current-loc') {
+          state.trip.start = null;
+          state.searchField = 'destination';
+          if (state.trip.destination) {
+            selectDestination(state.trip.destination);
+          } else {
+            renderCurrentView();
+          }
+        }
+        else if (action === 'select-geocode-result') {
+          const g = state.geocodeResults[Number(target.dataset.idx)];
+          if (!g) return;
+          if (!state.customPlaces.find(c => c.id === g.id)) {
+            state.customPlaces.push(g);
+          }
+          state.geocodeResults = [];
+          if (state.searchField === 'start') {
+            state.trip.start = g;
+            state.searchField = 'destination';
+            state.searchQuery = '';
+            if (state.trip.destination) selectDestination(state.trip.destination);
+            else renderCurrentView();
+          } else {
+            selectDestination(g);
+          }
+        }
+        else if (action === 'select-custom-address') {
+          const customAddr = parseCustomEvanstonAddress(state.searchQuery);
+          if (!customAddr) return;
+          if (!state.customPlaces.find(c => c.id === customAddr.id)) {
+            state.customPlaces.push(customAddr);
+          }
+          if (state.searchField === 'start') {
+            state.trip.start = customAddr;
+            state.searchField = 'destination';
+            state.searchQuery = '';
+            if (state.trip.destination) selectDestination(state.trip.destination);
+            else renderCurrentView();
+          } else {
+            selectDestination(customAddr);
+          }
+        }
+        else if (action === 'select-search-place') {
+          const p = getPlaceById(target.dataset.id);
+          if (!p) return;
+          if (state.searchField === 'start') {
+            state.trip.start = p;
+            state.searchField = 'destination';
+            state.searchQuery = '';
+            if (state.trip.destination) selectDestination(state.trip.destination);
+            else renderCurrentView();
+          } else {
+            selectDestination(p);
+          }
+        }
+        else if (action === 'swap-trip') {
+          const oldStart = state.trip.start || state.userLoc;
+          const oldDest = state.trip.destination;
+          state.trip.start = oldDest;
+          state.trip.destination = oldStart;
+          state.trip.options = computeTripOptions(state.trip.start, state.trip.destination);
+          state.trip.selectedOptionIdx = 0;
+          renderCurrentView();
+        }
+        else if (action === 'select-trip-option') {
+          state.trip.selectedOptionIdx = Number(target.dataset.idx);
+          renderCurrentView();
+        }
+        else if (action === 'open-directions') {
+          state.trip.selectedOptionIdx = Number(target.dataset.idx);
+          state.trip.activeStepIdx = 0;
+          navigate('directions');
+        }
+        else if (action === 'set-step') {
+          state.trip.activeStepIdx = Number(target.dataset.idx);
+          renderCurrentView();
+        }
+        else if (action === 'next-step') {
+          const opt = state.trip.options[state.trip.selectedOptionIdx];
+          if (state.trip.activeStepIdx < opt.steps.length - 1) {
+            state.trip.activeStepIdx += 1;
+            renderCurrentView();
+          } else {
+            showToast('Trip completed!');
+            navigate('home', false);
+          }
+        }
+        else if (action === 'filter-stop-line') {
+          state.stopLineFilter = target.dataset.line;
+          renderCurrentView();
+        }
+        else if (action === 'directions-to-stop') {
+          const s = getStopById(target.dataset.id);
+          if (s) selectDestination({ id: s.id, name: s.name, subtitle: s.subtitle, lat: s.lat, lng: s.lng });
+        }
+        else if (action === 'saferide-from-stop') {
+          const s = getStopById(target.dataset.id);
+          openSafeRideForm(s, PLACES[0]);
+        }
+        else if (action === 'set-line-dir') {
+          state.selectedLineDir = Number(target.dataset.idx);
+          renderCurrentView();
+        }
+        else if (action === 'open-saferide-home') openSafeRideForm(state.userLoc, PLACES[0]);
+        else if (action === 'open-saferide-trip') openSafeRideForm(state.trip.start || state.userLoc, state.trip.destination || PLACES[0]);
+        else if (action === 'resume-saferide') navigate('saferide-active');
+        else if (action === 'sr-when') {
+          state.safeRide.when = target.dataset.val;
+          renderCurrentView();
+        }
+        else if (action === 'sr-riders') {
+          const delta = Number(target.dataset.delta);
+          state.safeRide.riders = Math.max(1, Math.min(3, state.safeRide.riders + delta));
+          renderCurrentView();
+        }
+        else if (action === 'submit-saferide') submitSafeRideRequest();
+        else if (action === 'advance-saferide') advanceSafeRideDemoStage();
+        else if (action === 'go-home-keep-ride') navigate('home', false);
+        else if (action === 'cancel-saferide') cancelSafeRide();
+        else if (action === 'open-msg-modal') {
+          document.getElementById('msg-driver-name').textContent = state.safeRide.driver.name;
+          document.getElementById('msg-modal').classList.remove('hidden');
+        }
+      });
+
+      // Top bar & map floating button listeners
+      document.getElementById('map-search-pill').addEventListener('click', () => openSearch('destination'));
+      document.getElementById('map-back-btn').addEventListener('click', () => goBack());
+      document.getElementById('btn-recenter').addEventListener('click', () => {
+        map.flyTo([42.0562, -87.6788], 15, { duration: 0.45 });
+      });
+      document.getElementById('btn-move-me').addEventListener('click', () => {
+        state.moveMeActive = !state.moveMeActive;
+        updateTopBarUI();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('btn-time-mode').addEventListener('click', () => {
+        state.nightMode = !state.nightMode;
+        updateTopBarUI();
+        renderCurrentView();
+        showToast(state.nightMode ? 'Switched to 10:15 PM (SafeRide Active)' : 'Switched to 2:15 PM (Daytime Shuttles)');
+      });
+
+      // Message Driver Modal listeners
+      document.getElementById('msg-modal-close').addEventListener('click', () => {
+        document.getElementById('msg-modal').classList.add('hidden');
+      });
+      document.querySelectorAll('.quick-msg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.safeRide.messages.push(btn.dataset.msg);
+          document.getElementById('msg-modal').classList.add('hidden');
+          showToast('Message sent to driver');
+          renderCurrentView();
+        });
+      });
+      document.getElementById('send-custom-msg').addEventListener('click', () => {
+        const inp = document.getElementById('custom-msg-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        state.safeRide.messages.push(txt);
+        inp.value = '';
+        document.getElementById('msg-modal').classList.add('hidden');
+        showToast('Message sent to driver');
+        renderCurrentView();
+      });
+
+      // =========================================================================
+      // 8. LIVE SIMULATION LOOP (Animated Shuttles + SafeRide Van)
+      // =========================================================================
+      renderBaseRoutes();
+      renderStopsOnMap();
+      renderUserLocationMarker();
+      renderLiveVehicles();
+      updateTopBarUI();
+      renderCurrentView();
+
+      window.addEventListener('resize', () => map.invalidateSize());
+
+      let tickCount = 0;
+      if (window._nuTransitInterval) clearInterval(window._nuTransitInterval);
+      window._nuTransitInterval = setInterval(() => {
+        tickCount += 1;
+
+        // Move shuttles along real Evanston routes
+        state.vehicles.forEach(v => {
+          v.t = (v.t + v.speed) % 1;
+        });
+        renderLiveVehicles();
+
+        // Animate active SafeRide van smoothly
+        const sr = state.safeRide;
+        if (sr.status === 'enroute' || sr.status === 'in-trip') {
+          sr.progress = Math.min(1, sr.progress + 0.045);
+          sr.vanLatLng = interpolatePath(sr.routePath, sr.progress);
+          if (safeRideVanMarker) safeRideVanMarker.setLatLng(sr.vanLatLng);
+          sr.etaMin = Math.max(1, Math.ceil((1 - sr.progress) * (sr.status === 'enroute' ? 4 : 5)));
+          if (sr.progress >= 1) {
+            if (sr.status === 'enroute') {
+              sr.status = 'arrived';
+              sr.etaMin = 0;
+              showToast('Your NU SafeRide van has arrived!');
+              renderCurrentView();
+            } else if (sr.status === 'in-trip') {
+              sr.status = 'completed';
+              sr.etaMin = 0;
+              showToast('You have arrived safely!');
+              renderCurrentView();
+            }
+          }
+        }
+
+        // Refresh live ETA text periodically without disrupting typing
+        if (tickCount % 6 === 0 && state.view !== 'search' && state.view !== 'saferide-form') {
+          renderCurrentView();
+        }
+      }, 900);
+    })();
+  </script>
+</body>
+</html>
