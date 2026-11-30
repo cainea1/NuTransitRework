@@ -353,6 +353,54 @@
     </div>
   </div>
 
+  <!-- Demo Time-of-Day Picker Modal -->
+  <div id="time-modal" class="hidden fixed inset-0 z-[1500] bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E6E2F0]">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="font-bold text-base text-[#181424]">Set Demo Time of Day</h3>
+          <p class="text-[11px] text-gray-500">Schedules &amp; active routes follow official NU/CTA hours</p>
+        </div>
+        <button id="time-modal-close" type="button" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="mb-3">
+        <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Custom Time</label>
+        <div class="flex gap-2">
+          <input id="custom-time-input" type="time" value="19:15" class="flex-1 px-3 py-2 rounded-xl border border-[#E6E2F0] text-sm font-bold text-[#181424] focus:outline-none focus:border-[#4E2A84]" />
+          <button id="apply-custom-time" type="button" class="px-4 py-2 rounded-xl bg-[#4E2A84] hover:bg-[#3B1E66] text-white text-xs font-bold transition">Set</button>
+        </div>
+      </div>
+      <div class="text-[10px] font-bold uppercase text-gray-400 mb-1.5">Quick HCI Demo Presets</div>
+      <div class="space-y-1.5 mb-3">
+        <button type="button" class="time-preset-btn w-full text-left px-3 py-2 rounded-xl bg-[#F4F3F8] hover:bg-[#EAE5F5] transition flex items-center justify-between" data-mins="510">
+          <span class="text-xs font-bold text-[#181424]">8:30 AM · Morning Class</span>
+          <span class="text-[10px] font-semibold text-gray-500">IC + CTA 201</span>
+        </button>
+        <button type="button" class="time-preset-btn w-full text-left px-3 py-2 rounded-xl bg-[#F4F3F8] hover:bg-[#EAE5F5] transition flex items-center justify-between" data-mins="855">
+          <span class="text-xs font-bold text-[#181424]">2:15 PM · Afternoon</span>
+          <span class="text-[10px] font-semibold text-gray-500">IC + CTA 201</span>
+        </button>
+        <button type="button" class="time-preset-btn w-full text-left px-3 py-2 rounded-xl bg-[#F3EFFA] border border-[#DDD4F2] hover:border-[#4E2A84] transition flex items-center justify-between" data-mins="1155">
+          <span class="text-xs font-bold text-[#4E2A84]">7:15 PM · All Services Overlap</span>
+          <span class="text-[10px] font-bold text-[#4E2A84]">IC + Loop + 201 + SafeRide</span>
+        </button>
+        <button type="button" class="time-preset-btn w-full text-left px-3 py-2 rounded-xl bg-[#F4F3F8] hover:bg-[#EAE5F5] transition flex items-center justify-between" data-mins="1350">
+          <span class="text-xs font-bold text-[#181424]">10:30 PM · Late Evening</span>
+          <span class="text-[10px] font-semibold text-gray-500">Loop + SafeRide</span>
+        </button>
+        <button type="button" class="time-preset-btn w-full text-left px-3 py-2 rounded-xl bg-[#F4F3F8] hover:bg-[#EAE5F5] transition flex items-center justify-between" data-mins="90">
+          <span class="text-xs font-bold text-[#181424]">1:30 AM · After Shuttles</span>
+          <span class="text-[10px] font-semibold text-gray-500">SafeRide Only</span>
+        </button>
+      </div>
+      <div class="text-[10px] text-gray-400 leading-relaxed">
+        <strong>Official Hours:</strong> Intercampus 6:35 AM–10:25 PM · Loop 6:00 PM–1:00 AM · CTA 201 5:35 AM–8:00 PM · SafeRide 7:00 PM–3:00 AM
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast-pill"></div>
 
@@ -552,7 +600,8 @@
         view: 'home', // home | search | trip-options | directions | stop-detail | line-detail | saferide-form | saferide-active
         history: [],
         homeTab: 'stops', // stops (Q1/Q4 default) | lines
-        nightMode: true, // true = 10:15 PM (SafeRide active), false = 2:15 PM
+        simMinutesOfDay: 19 * 60 + 15, // 7:15 PM default (all 4 services active!)
+        nightMode: true,
         moveMeActive: false,
         userLoc: { id: 'current', name: 'Current location (Sheridan & Foster)', shortName: 'Current location', lat: 42.0543, lng: -87.6756, campus: true },
         starredStops: loadSavedSet('nu_transit_starred_stops', ['sheridan-foster']),
@@ -610,12 +659,21 @@
           segmentProgress: 0,
           alightStopId: null
         },
+        walkAnim: {
+          active: false,
+          path: [],
+          progress: 0,
+          totalMin: 0,
+          destName: '',
+          onCompleteAction: null // 'station' | 'destination'
+        },
         vehicles: [
           { id: 'ic-1', routeId: 'intercampus', busNum: '402', t: 0.14, speed: 0.0024, delayMin: 2, delayStatus: 'delayed' },
-          { id: 'ic-2', routeId: 'intercampus', busNum: '407', t: 0.62, speed: 0.0024, delayMin: 0, delayStatus: 'ontime' },
-          { id: 'lp-1', routeId: 'loop', busNum: '211', t: 0.25, speed: 0.0028, delayMin: 0, delayStatus: 'ontime' },
-          { id: 'lp-2', routeId: 'loop', busNum: '215', t: 0.74, speed: 0.0028, delayMin: 1, delayStatus: 'recovering' },
-          { id: 'cta-1', routeId: 'cta201', busNum: '201', t: 0.38, speed: 0.0022, delayMin: 3, delayStatus: 'delayed' }
+          { id: 'ic-2', routeId: 'intercampus', busNum: '407', t: 0.68, speed: 0.0024, delayMin: 0, delayStatus: 'ontime' },
+          { id: 'lp-1', routeId: 'loop', busNum: '211', t: 0.25, speed: 0.0028, fixedDirIdx: 0, delayMin: 0, delayStatus: 'ontime' },
+          { id: 'lp-2', routeId: 'loop', busNum: '215', t: 0.74, speed: -0.0028, fixedDirIdx: 1, delayMin: 1, delayStatus: 'recovering' },
+          { id: 'cta-1', routeId: 'cta201', busNum: '201', t: 0.22, speed: 0.0022, delayMin: 3, delayStatus: 'delayed' },
+          { id: 'cta-2', routeId: 'cta201', busNum: '204', t: 0.72, speed: 0.0022, delayMin: 0, delayStatus: 'ontime' }
         ]
       };
 
@@ -742,6 +800,62 @@
           }
         }, 320);
       }
+      // Official 2026-27 Evanston Timetables (minutes from midnight)
+      const TIMETABLES = {
+        intercampus: {
+          startMin: 6 * 60 + 35,  // 6:35 AM
+          endMin: 22 * 60 + 25,   // 10:25 PM
+          headwayMin: 15,
+          anchorMin: 5,           // departs :05, :20, :35, :50
+          hoursText: '6:35 AM – 10:25 PM'
+        },
+        loop: {
+          startMin: 18 * 60,      // 6:00 PM
+          endMin: 25 * 60,        // 1:00 AM (next day)
+          headwayMin: 30,         // CCW :00/:30, CW :15/:45 (15 min combined)
+          anchorMin: 0,
+          hoursText: '6:00 PM – 1:00 AM'
+        },
+        cta201: {
+          startMin: 5 * 60 + 35,  // 5:35 AM
+          endMin: 20 * 60,        // 8:00 PM
+          headwayMin: 20,
+          anchorMin: 10,          // departs :10, :30, :50
+          hoursText: '5:35 AM – 8:00 PM'
+        }
+      };
+
+      function formatClockTime(totalMins) {
+        const wrapped = ((Math.floor(totalMins) % 1440) + 1440) % 1440;
+        const h24 = Math.floor(wrapped / 60);
+        const m = wrapped % 60;
+        const ampm = h24 >= 12 ? 'PM' : 'AM';
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+      }
+
+      function isSafeRideActiveAt(mins) {
+        const m = ((mins % 1440) + 1440) % 1440;
+        return m >= 19 * 60 || m < 3 * 60; // 7:00 PM – 3:00 AM
+      }
+
+      function isRouteActiveAt(routeId, mins) {
+        const tt = TIMETABLES[routeId];
+        if (!tt) return true;
+        const m = ((mins % 1440) + 1440) % 1440;
+        if (tt.endMin > 1440) {
+          return m >= tt.startMin || m < (tt.endMin - 1440);
+        }
+        return m >= tt.startMin && m <= tt.endMin;
+      }
+
+      function getRouteStatusText(routeId) {
+        const tt = TIMETABLES[routeId];
+        if (!tt) return '';
+        if (isRouteActiveAt(routeId, state.simMinutesOfDay)) return `Running · ${tt.hoursText}`;
+        return `Not running · Runs ${tt.hoursText}`;
+      }
+
       function haversineMiles(lat1, lng1, lat2, lng2) {
         const R = 3958.8;
         const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -812,7 +926,44 @@
         return safeFallback();
       }
       function getVehicleLatLng(v) {
-        return interpolatePath(ROUTES[v.routeId].path, v.t);
+        return interpolatePath(ROUTES[v.routeId].path, v.t, true);
+      }
+      function getVehicleDirIdx(v) {
+        if (typeof v.fixedDirIdx === 'number') return v.fixedDirIdx;
+        const split = v.routeId === 'intercampus' ? 0.60 : 0.50;
+        const normT = ((v.t % 1) + 1) % 1;
+        return normT < split ? 0 : 1;
+      }
+
+      // Find the exact route-parameter t (0..1) of a stop along a route's path in the given direction
+      function getStopTOnRoute(routeId, stopId, dirIdx) {
+        const stop = getStopById(stopId);
+        const route = ROUTES[routeId];
+        if (!stop || !route) return 0;
+        const path = route.path;
+        const { cum, total } = getPathMetrics(path);
+        const split = routeId === 'intercampus' ? 0.60 : 0.50;
+        let bestT = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < path.length; i++) {
+          const t = cum[i] / total;
+          if (!route.isLoop && typeof dirIdx === 'number') {
+            if (dirIdx === 0 && t > split + 0.02) continue;
+            if (dirIdx === 1 && t < split - 0.02) continue;
+          }
+          const d = haversineMiles(path[i][0], path[i][1], stop.lat, stop.lng);
+          if (d < bestDist) { bestDist = d; bestT = t; }
+        }
+        return bestT;
+      }
+
+      // Positive forward distance along route (0..1) from vehicle v to targetT in v's travel direction
+      function getForwardDeltaT(v, targetT) {
+        const curT = ((v.t % 1) + 1) % 1;
+        if (v.speed < 0) {
+          return ((curT - targetT) % 1 + 1) % 1;
+        }
+        return ((targetT - curT) % 1 + 1) % 1;
       }
       function getNearestVehicleForRoute(routeId, stopId) {
         const stop = getStopById(stopId);
@@ -845,11 +996,32 @@
       function getNextDeparturesForStop(stopId) {
         const stop = getStopById(stopId);
         if (!stop) return [];
+        const nowM = state.simMinutesOfDay;
         const list = [];
         stop.lines.forEach(lineId => {
           const route = ROUTES[lineId];
+          const tt = TIMETABLES[lineId];
+          const active = isRouteActiveAt(lineId, nowM);
+          if (!active) {
+            list.push({
+              routeId: lineId,
+              routeName: route.name,
+              shortName: route.shortName,
+              color: route.color,
+              direction: `Runs ${tt ? tt.hoursText : ''}`,
+              etaMin: 999,
+              clockTime: tt ? formatClockTime(tt.startMin) : '',
+              inactive: true,
+              live: false
+            });
+            return;
+          }
           const nearestV = getNearestVehicleForRoute(lineId, stopId);
           const firstEta = nearestV.etaMin;
+          const nextClock1 = formatClockTime(nowM + firstEta);
+          const headway = tt ? tt.headwayMin : route.frequencyMin;
+          const secondEta = firstEta + (lineId === 'loop' ? 15 : headway);
+          const nextClock2 = formatClockTime(nowM + secondEta);
           list.push({
             routeId: lineId,
             routeName: route.name,
@@ -857,8 +1029,10 @@
             color: route.color,
             direction: route.directions[0].shortLabel || route.directions[0].label,
             etaMin: firstEta,
+            clockTime: nextClock1,
             delayMin: nearestV.delayMin,
             delayStatus: nearestV.delayStatus,
+            inactive: false,
             live: true
           });
           list.push({
@@ -866,8 +1040,10 @@
             routeName: route.name,
             shortName: route.shortName,
             color: route.color,
-            direction: route.directions[1] ? route.directions[1].label : route.directions[0].label,
-            etaMin: firstEta + route.frequencyMin,
+            direction: route.directions[1] ? (route.directions[1].shortLabel || route.directions[1].label) : route.directions[0].shortLabel,
+            etaMin: secondEta,
+            clockTime: nextClock2,
+            inactive: false,
             live: false
           });
         });
@@ -966,13 +1142,15 @@
           ]
         });
 
-        // Evaluate Campus Loop, Intercampus (strict one-way Evanston directions!), and CTA 201
+        // Evaluate only routes currently operating at state.simMinutesOfDay!
         ['loop', 'intercampus', 'cta201'].forEach(lineId => {
+          if (!isRouteActiveAt(lineId, state.simMinutesOfDay)) return;
           const route = ROUTES[lineId];
           let bestDirMatch = null;
-          route.directions.forEach(dir => {
+          route.directions.forEach((dir, dIdx) => {
             const match = evaluateRouteDirection(route, dir, startObj, destObj);
             if (match && (!bestDirMatch || match.totalMin < bestDirMatch.totalMin)) {
+              match.dirIdx = dIdx;
               bestDirMatch = match;
             }
           });
@@ -983,6 +1161,7 @@
             id: 'route-' + lineId,
             type: lineId === 'cta201' ? 'cta' : 'shuttle',
             routeId: lineId,
+            dirIdx: m.dirIdx,
             boardStopId: m.bStop.id,
             alightStopId: m.aStop.id,
             stopIds: m.stopIds,
@@ -1088,9 +1267,28 @@
         });
       }
 
+      function getVisibleStopIds() {
+        if (state.view === 'saferide-form' || state.view === 'saferide-active') {
+          return new Set();
+        }
+        if (state.view === 'trip-options' || state.view === 'directions') {
+          const opt = state.trip.options[state.trip.selectedOptionIdx];
+          if (!opt || opt.type === 'walk' || !opt.stopIds) return new Set();
+          return new Set(opt.stopIds);
+        }
+        if (state.view === 'line-detail') {
+          const route = ROUTES[state.selectedLineId];
+          const dir = route && (route.directions[state.selectedLineDir] || route.directions[0]);
+          return dir ? new Set(dir.stops) : new Set();
+        }
+        return null; // null = show all stops (home, search, stop-detail)
+      }
+
       function renderStopsOnMap() {
         stopsLayer.clearLayers();
+        const allowedStops = getVisibleStopIds();
         STOPS.forEach(stop => {
+          if (allowedStops && !allowedStops.has(stop.id)) return;
           const isSelected = state.view === 'stop-detail' && state.selectedStopId === stop.id;
           const isStarred = state.starredStops.has(stop.id);
           const icon = L.divIcon({
@@ -1128,15 +1326,20 @@
         if (state.busRide.active && state.busRide.vehicleId) return state.busRide.vehicleId;
         const opt = state.trip.options[state.trip.selectedOptionIdx];
         if (!opt || opt.type === 'walk' || !opt.routeId || !opt.boardStopId) return null;
-        const bStop = getStopById(opt.boardStopId);
-        const buses = state.vehicles.filter(v => v.routeId === opt.routeId);
-        if (!bStop || !buses.length) return null;
-        let bestBus = buses[0];
-        let bestDist = Infinity;
-        buses.forEach(v => {
-          const pos = getVehicleLatLng(v);
-          const d = haversineMiles(pos[0], pos[1], bStop.lat, bStop.lng);
-          if (d < bestDist) { bestDist = d; bestBus = v; }
+        const routeBuses = state.vehicles.filter(v => v.routeId === opt.routeId);
+        if (!routeBuses.length) return null;
+        const targetT = getStopTOnRoute(opt.routeId, opt.boardStopId, opt.dirIdx);
+        // For Loop (dedicated CW/CCW buses), filter to matching fixedDirIdx; for linear routes, every bus cycles through both directions!
+        const pool = ROUTES[opt.routeId].isLoop
+          ? routeBuses.filter(v => v.fixedDirIdx === opt.dirIdx)
+          : routeBuses;
+        const candidates = pool.length ? pool : routeBuses;
+        let bestBus = candidates[0];
+        let bestForward = Infinity;
+        candidates.forEach(v => {
+          const fwd = getForwardDeltaT(v, targetT);
+          // Treat a bus that just passed (fwd > 0.985) as having already departed unless right at stop
+          if (fwd < bestForward) { bestForward = fwd; bestBus = v; }
         });
         return bestBus.id;
       }
@@ -1152,6 +1355,7 @@
           if (state.view === 'directions') {
             shouldShow = (targetNavBusId !== null && v.id === targetNavBusId && !state.busRide.completed);
           }
+          if (shouldShow && !isRouteActiveAt(v.routeId, state.simMinutesOfDay)) shouldShow = false;
           if (shouldShow) {
             if (!vehicleMarkers[v.id]) {
               const icon = L.divIcon({
@@ -1610,7 +1814,7 @@
                         <div class="text-xs text-gray-500 truncate">${s.walkMin} min walk · ${s.lines.map(l => ROUTES[l].shortName).join(', ')}</div>
                       </div>
                       <div class="text-right shrink-0">
-                        <div class="text-sm font-extrabold text-[#4E2A84]">${s.nextDep ? `${s.nextDep.etaMin} min` : '—'}</div>
+                        <div class="text-sm font-extrabold text-[#4E2A84]">${s.nextDep && !s.nextDep.inactive ? `${s.nextDep.etaMin} min` : 'Off'}</div>
                         <div class="text-[10px] font-semibold text-gray-400">${s.nextDep ? s.nextDep.shortName : ''}</div>
                       </div>
                       <button type="button" data-action="star-stop" data-id="${s.id}" class="p-1.5 rounded-full hover:bg-[#EAE2F8] transition shrink-0" title="Remove from Starred">
@@ -1661,7 +1865,7 @@
                         <div class="text-xs text-gray-500 truncate">${s.walkMin} min walk · ${s.lines.map(l => ROUTES[l].shortName).join(', ')}</div>
                       </div>
                       <div class="text-right shrink-0">
-                        <div class="text-sm font-extrabold text-[#4E2A84]">${s.nextDep ? `${s.nextDep.etaMin} min` : '—'}</div>
+                        <div class="text-sm font-extrabold text-[#4E2A84]">${s.nextDep && !s.nextDep.inactive ? `${s.nextDep.etaMin} min` : 'Off'}</div>
                         <div class="text-[10px] font-semibold text-gray-400">${s.nextDep ? s.nextDep.shortName : ''}</div>
                       </div>
                       <button type="button" data-action="star-stop" data-id="${s.id}" class="p-1.5 rounded-full hover:bg-[#F3EFFA] transition shrink-0" title="Star stop">
@@ -2008,7 +2212,24 @@
         const finishedBus = ride.completed && ride.routeId === opt.routeId;
 
         let liveBusCard = '';
-        if (isTransit && finishedBus) {
+        if (state.walkAnim.active) {
+          const pct = Math.min(100, Math.round(state.walkAnim.progress * 100));
+          const rem = Math.max(1, Math.ceil((1 - state.walkAnim.progress) * state.walkAnim.totalMin));
+          liveBusCard = `
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 mb-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-extrabold text-emerald-900">🚶 Walking to ${state.walkAnim.destName}</span>
+                <span id="live-walk-eta" class="text-[11px] font-bold text-emerald-700">${rem} min left</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-emerald-200 overflow-hidden mb-2.5">
+                <div id="live-walk-bar" class="h-full bg-emerald-600" style="width:${pct}%"></div>
+              </div>
+              <button type="button" data-action="finish-trip" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                Fast-Forward Final Walk → Arrive
+              </button>
+            </div>
+          `;
+        } else if (isTransit && finishedBus) {
           const alightStop = getStopById(opt.alightStopId);
           liveBusCard = `
             <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 mb-3.5">
@@ -2016,9 +2237,9 @@
                 <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px] font-bold">✓</span>
                 <span class="text-xs font-extrabold text-emerald-900">Exited at ${alightStop ? alightStop.name : 'your stop'}</span>
               </div>
-              <div class="text-xs text-emerald-800/90 mb-2.5">You're on the final walking leg to <strong>${destObj.name}</strong>.</div>
-              <button type="button" data-action="finish-trip" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
-                I've Arrived at ${destObj.name}
+              <div class="text-xs text-emerald-800/90 mb-2.5">Ready for the final walk to <strong>${destObj.name}</strong>.</div>
+              <button type="button" data-action="finish-trip" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-sm">
+                Walk
               </button>
             </div>
           `;
@@ -2065,7 +2286,7 @@
                 <span class="text-[10px] font-extrabold uppercase tracking-wider ${getReady ? 'text-amber-700' : 'text-purple-200'}">
                   ${getReady ? '🔔 Get Ready — Your Stop is Next!' : `On Board · ${ride.routeName}`}
                 </span>
-                <span class="text-[11px] font-bold ${getReady ? 'text-amber-800' : 'text-white'}">${stopsLeft} stop${stopsLeft === 1 ? '' : 's'} left</span>
+                <span id="live-ride-clock" class="text-[11px] font-bold ${getReady ? 'text-amber-800' : 'text-white'}">${formatClockTime(state.simMinutesOfDay)} · ${stopsLeft} stop${stopsLeft === 1 ? '' : 's'} left</span>
               </div>
               <div id="live-ride-next" class="text-sm font-extrabold mb-0.5">Next Stop: ${nextStop ? nextStop.name : 'Arriving'}</div>
               <div id="live-ride-sub" class="text-[11px] ${getReady ? 'text-amber-900/80' : 'text-purple-200'} mb-2.5">Passing ${curStop ? curStop.name : ''} → Exit at ${alightStop ? alightStop.name : ''}</div>
@@ -2195,8 +2416,10 @@
                     ${d.live ? `<div class="mt-1">${delayBadgeHtml(d.delayMin, d.delayStatus)}</div>` : ''}
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-sm font-extrabold" style="color:${d.color}">${d.etaMin} min</div>
-                    <div class="text-[10px] font-semibold ${d.live ? 'text-emerald-600' : 'text-gray-400'}">${d.live ? 'Live GPS' : 'Scheduled'}</div>
+                    ${d.inactive
+                      ? `<div class="text-xs font-bold text-gray-400">Off hours</div><div class="text-[10px] text-gray-400">Next ${d.clockTime}</div>`
+                      : `<div class="text-sm font-extrabold" style="color:${d.color}">${d.etaMin} min</div><div class="text-[10px] font-semibold ${d.live ? 'text-emerald-600' : 'text-gray-400'}">${d.clockTime}</div>`
+                    }
                   </div>
                   <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
                 </button>
@@ -2581,7 +2804,8 @@
           moveBanner.classList.add('hidden');
         }
 
-        document.getElementById('time-mode-label').textContent = state.nightMode ? '10:15 PM' : '2:15 PM';
+        state.nightMode = isSafeRideActiveAt(state.simMinutesOfDay);
+        document.getElementById('time-mode-label').textContent = formatClockTime(state.simMinutesOfDay);
         const timeIcon = document.getElementById('time-mode-icon');
         timeIcon.setAttribute('data-lucide', state.nightMode ? 'moon' : 'sun');
 
@@ -2794,21 +3018,20 @@
           renderCurrentView();
         }
         else if (action === 'walk-to-station') {
-          const opt = state.trip.options[state.trip.selectedOptionIdx];
-          const bStop = opt && getStopById(opt.boardStopId);
-          if (!bStop) return;
-          state.userLoc = { ...state.userLoc, lat: bStop.lat, lng: bStop.lng, name: bStop.name };
-          state.trip.activeStepIdx = 1;
-          renderUserLocationMarker();
-          map.panTo([bStop.lat, bStop.lng], { animate: true });
-          showToast(`Arrived at ${bStop.name} — waiting to auto-board!`);
-          renderCurrentView(false);
+          performWalkToStation();
+        }
+        else if (action === 'start-final-walk') {
+          startWalkToDestination();
         }
         else if (action === 'board-bus') {
           const opt = state.trip.options[state.trip.selectedOptionIdx];
           if (!opt || !opt.stopIds || opt.stopIds.length < 2) return;
           const firstStop = getStopById(opt.stopIds[0]);
-          const routeBus = state.vehicles.find(v => v.routeId === opt.routeId);
+          const targetId = getTargetNavBusId();
+          const routeBus = state.vehicles.find(v => v.id === targetId) || state.vehicles.find(v => v.routeId === opt.routeId);
+          if (routeBus) {
+            routeBus.t = getStopTOnRoute(opt.routeId, opt.boardStopId, opt.dirIdx);
+          }
           state.busRide = {
             active: true,
             completed: false,
@@ -2824,12 +3047,16 @@
           if (firstStop) {
             state.userLoc = { ...state.userLoc, lat: firstStop.lat, lng: firstStop.lng, name: `On ${ROUTES[opt.routeId].name}` };
             renderUserLocationMarker();
+            renderLiveVehicles();
             if (routeBus && vehicleMarkers[routeBus.id]) {
               vehicleMarkers[routeBus.id].setLatLng([firstStop.lat, firstStop.lng]);
+              if (!vehiclesLayer.hasLayer(vehicleMarkers[routeBus.id])) {
+                vehicleMarkers[routeBus.id].addTo(vehiclesLayer);
+              }
             }
             map.panTo([firstStop.lat, firstStop.lng]);
           }
-          showToast(`Boarded ${ROUTES[opt.routeId].name}! Tracking stops live.`);
+          showToast(`Boarded ${ROUTES[opt.routeId].name} (Bus #${routeBus ? routeBus.busNum : ''})!`);
           renderCurrentView(false);
         }
         else if (action === 'exit-bus') {
@@ -2847,26 +3074,62 @@
           renderCurrentView(false);
         }
         else if (action === 'finish-trip') {
-          const destObj = state.trip.destination;
-          state.busRide.active = false;
-          state.busRide.completed = false;
-          state.busRide.vehicleId = null;
-          if (destObj) {
-            state.userLoc = { ...state.userLoc, lat: destObj.lat, lng: destObj.lng, name: destObj.name };
-            renderUserLocationMarker();
-          }
-          showToast(`Arrived at ${destObj ? destObj.name : 'destination'}!`);
-          navigate('home', false);
+          finishDestinationWalkNow();
         }
         else if (action === 'next-step') {
           const opt = state.trip.options[state.trip.selectedOptionIdx];
-          if (state.trip.activeStepIdx < opt.steps.length - 1) {
-            state.trip.activeStepIdx += 1;
-            renderCurrentView();
-          } else {
-            showToast('Trip completed!');
-            navigate('home', false);
+          if (!opt) return;
+          // Pure walking trip: timeskip walk cleanly
+          if (opt.type === 'walk') {
+            finishDestinationWalkNow();
+            return;
           }
+          // Transit trip: Step 0 = walk to boarding station (actually move pin & time-skip!)
+          if (state.trip.activeStepIdx === 0) {
+            performWalkToStation();
+            return;
+          }
+          // Step 1 = board the bus
+          if (state.trip.activeStepIdx === 1 && !state.busRide.active && !state.busRide.completed) {
+            const firstStop = getStopById(opt.stopIds[0]);
+            const targetId = getTargetNavBusId();
+            const routeBus = state.vehicles.find(v => v.id === targetId) || state.vehicles.find(v => v.routeId === opt.routeId);
+            if (routeBus) routeBus.t = getStopTOnRoute(opt.routeId, opt.boardStopId, opt.dirIdx);
+            state.busRide = {
+              active: true, completed: false, vehicleId: routeBus ? routeBus.id : null,
+              routeId: opt.routeId, routeName: ROUTES[opt.routeId].name,
+              stopIds: [...opt.stopIds], currentStopIdx: 0, segmentProgress: 0, alightStopId: opt.alightStopId
+            };
+            state.trip.activeStepIdx = 2;
+            if (firstStop) {
+              state.userLoc = { ...state.userLoc, lat: firstStop.lat, lng: firstStop.lng, name: `On ${ROUTES[opt.routeId].name}` };
+              renderUserLocationMarker();
+              renderLiveVehicles();
+            }
+            showToast(`Boarded ${ROUTES[opt.routeId].name}!`);
+            renderCurrentView(false);
+            return;
+          }
+          // Step 2 = fast-forward remaining bus ride to alighting stop (adding remaining ride minutes!)
+          if (state.trip.activeStepIdx === 2 && state.busRide.active) {
+            const remStops = Math.max(1, state.busRide.stopIds.length - 1 - state.busRide.currentStopIdx);
+            advanceSimByMinutes(Math.round(remStops * 1.8));
+            const alightStop = getStopById(state.busRide.alightStopId);
+            state.busRide.active = false;
+            state.busRide.completed = true;
+            state.busRide.vehicleId = null;
+            state.trip.activeStepIdx = 3;
+            if (alightStop) {
+              state.userLoc = { ...state.userLoc, lat: alightStop.lat, lng: alightStop.lng, name: alightStop.name };
+              renderUserLocationMarker();
+              map.panTo([alightStop.lat, alightStop.lng], { animate: true });
+            }
+            showToast(`Exited at ${alightStop ? alightStop.name : 'stop'} (${formatClockTime(state.simMinutesOfDay)})`);
+            renderCurrentView(false);
+            return;
+          }
+          // Step 3 = final walk to destination: timeskip walk cleanly!
+          finishDestinationWalkNow();
         }
         else if (action === 'filter-stop-line') {
           state.stopLineFilter = target.dataset.line;
@@ -2993,11 +3256,42 @@
           document.getElementById('sim-speed-label').textContent = state.simSpeed + '×';
         });
       }
-      document.getElementById('btn-time-mode').addEventListener('click', () => {
-        state.nightMode = !state.nightMode;
+      function applyDemoTimeMinutes(mins) {
+        state.simMinutesOfDay = ((mins % 1440) + 1440) % 1440;
+        state.nightMode = isSafeRideActiveAt(state.simMinutesOfDay);
+        if (state.trip.destination) {
+          state.trip.options = computeTripOptions(state.trip.start || state.userLoc, state.trip.destination);
+          state.trip.selectedOptionIdx = 0;
+        }
         updateTopBarUI();
-        renderCurrentView();
-        showToast(state.nightMode ? 'Switched to 10:15 PM (SafeRide Active)' : 'Switched to 2:15 PM (Daytime Shuttles)');
+        if (window.lucide) lucide.createIcons();
+        renderCurrentView(false);
+        showToast(`Demo time set to ${formatClockTime(state.simMinutesOfDay)}`);
+      }
+
+      document.getElementById('btn-time-mode').addEventListener('click', () => {
+        const m = ((Math.floor(state.simMinutesOfDay) % 1440) + 1440) % 1440;
+        const hh = String(Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        const inp = document.getElementById('custom-time-input');
+        if (inp) inp.value = `${hh}:${mm}`;
+        document.getElementById('time-modal').classList.remove('hidden');
+      });
+      document.getElementById('time-modal-close').addEventListener('click', () => {
+        document.getElementById('time-modal').classList.add('hidden');
+      });
+      document.getElementById('apply-custom-time').addEventListener('click', () => {
+        const val = document.getElementById('custom-time-input').value;
+        if (!val) return;
+        const [h, m] = val.split(':').map(Number);
+        document.getElementById('time-modal').classList.add('hidden');
+        applyDemoTimeMinutes(h * 60 + m);
+      });
+      document.querySelectorAll('.time-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('time-modal').classList.add('hidden');
+          applyDemoTimeMinutes(Number(btn.dataset.mins));
+        });
       });
 
       // Message Driver Modal listeners
@@ -3035,6 +3329,81 @@
 
       window.addEventListener('resize', () => map.invalidateSize());
 
+      function advanceSimByMinutes(mins) {
+        if (!Number.isFinite(mins) || mins <= 0) return;
+        const clampedMins = Math.min(60, mins);
+        const sec = clampedMins * 60;
+        state.simMinutesOfDay = (state.simMinutesOfDay + clampedMins) % 1440;
+        state.vehicles.forEach(v => {
+          if (state.busRide.active && state.busRide.vehicleId === v.id) return;
+          const nextT = v.t + v.speed * sec;
+          v.t = ((nextT % 1) + 1) % 1;
+        });
+        lastFrameTime = performance.now();
+        updateTopBarUI();
+        renderLiveVehicles();
+      }
+
+      function performWalkToStation() {
+        const opt = state.trip.options[state.trip.selectedOptionIdx];
+        const bStop = opt && getStopById(opt.boardStopId);
+        if (!bStop) return;
+        const walkMiles = haversineMiles(state.userLoc.lat, state.userLoc.lng, bStop.lat, bStop.lng) * 1.22;
+        const skipMin = walkMinutes(walkMiles);
+        advanceSimByMinutes(skipMin);
+        state.walkAnim.active = false;
+        state.userLoc = { ...state.userLoc, lat: bStop.lat, lng: bStop.lng, name: bStop.name };
+        state.trip.activeStepIdx = 1;
+        renderUserLocationMarker();
+        map.panTo([bStop.lat, bStop.lng], { animate: true });
+        showToast(`Walked ${skipMin} min to ${bStop.name} (${formatClockTime(state.simMinutesOfDay)})`);
+        renderCurrentView(false);
+      }
+
+      function startWalkToDestination() {
+        const opt = state.trip.options[state.trip.selectedOptionIdx];
+        const destObj = state.trip.destination;
+        if (!opt || !destObj) return;
+        const walkPath = (opt.type === 'walk' ? opt.walkLeg1 : opt.walkLeg2) || makeGridWalkPath(state.userLoc.lat, state.userLoc.lng, destObj.lat, destObj.lng);
+        const walkMiles = haversineMiles(state.userLoc.lat, state.userLoc.lng, destObj.lat, destObj.lng) * 1.22;
+        const totalMin = Math.max(1, walkMinutes(walkMiles));
+        state.walkAnim = {
+          active: true,
+          path: walkPath,
+          progress: 0,
+          totalMin,
+          destName: destObj.name,
+          onCompleteAction: 'destination'
+        };
+        state.trip.activeStepIdx = opt.steps.length - 2;
+        showToast(`Walking ${totalMin} min to ${destObj.name}... (use speed slider to fast-forward)`);
+        renderCurrentView(false);
+      }
+
+      function finishDestinationWalkNow() {
+        const destObj = state.trip.destination;
+        const wa = state.walkAnim;
+        let remMin = 0;
+        if (wa.active) {
+          remMin = Math.max(1, Math.round((1 - wa.progress) * wa.totalMin));
+          wa.active = false;
+        } else if (destObj) {
+          const d = haversineMiles(state.userLoc.lat, state.userLoc.lng, destObj.lat, destObj.lng) * 1.22;
+          if (d > 0.03) remMin = walkMinutes(d);
+        }
+        if (remMin > 0) advanceSimByMinutes(remMin);
+        state.busRide.active = false;
+        state.busRide.completed = false;
+        state.busRide.vehicleId = null;
+        if (destObj) {
+          state.userLoc = { ...state.userLoc, lat: destObj.lat, lng: destObj.lng, name: destObj.name };
+          renderUserLocationMarker();
+          map.panTo([destObj.lat, destObj.lng], { animate: true });
+        }
+        showToast(`Arrived at ${destObj ? destObj.name : 'destination'} at ${formatClockTime(state.simMinutesOfDay)}!`);
+        navigate('home', false);
+      }
+
       function triggerAutoBoard(opt, busObj) {
         if (!opt || !opt.stopIds || opt.stopIds.length < 2) return;
         const firstStop = getStopById(opt.stopIds[0]);
@@ -3071,9 +3440,24 @@
         const mult = state.simSpeed || 1;
         const simDt = dt * mult;
 
+        // 0. Advance simulated clock smoothly in real time (1 min per 60s at 1x, 1 min per 3s at 20x!)
+        const prevMinFloor = Math.floor(state.simMinutesOfDay);
+        state.simMinutesOfDay = (state.simMinutesOfDay + simDt / 60) % 1440;
+        if (Math.floor(state.simMinutesOfDay) !== prevMinFloor) {
+          const formattedNow = formatClockTime(state.simMinutesOfDay);
+          const clockLabel = document.getElementById('time-mode-label');
+          if (clockLabel) clockLabel.textContent = formattedNow;
+          const rideClockEl = document.getElementById('live-ride-clock');
+          if (rideClockEl && state.busRide.active) {
+            const left = Math.max(0, state.busRide.stopIds.length - 1 - state.busRide.currentStopIdx);
+            rideClockEl.textContent = `${formattedNow} · ${left} stop${left === 1 ? '' : 's'} left`;
+          }
+          state.nightMode = isSafeRideActiveAt(state.simMinutesOfDay);
+        }
+
         // 1. Smooth 60fps constant-speed linear bus movement (skip the bus currently locked to user's ride)
         state.vehicles.forEach(v => {
-          v.t = (v.t + v.speed * simDt) % 1;
+          v.t = (((v.t + v.speed * simDt) % 1) + 1) % 1;
           if (state.busRide.active && state.busRide.vehicleId === v.id) return;
           if (vehicleMarkers[v.id] && vehiclesLayer.hasLayer(vehicleMarkers[v.id])) {
             vehicleMarkers[v.id].setLatLng(getVehicleLatLng(v));
@@ -3088,8 +3472,9 @@
             if (bStop) {
               const userDist = haversineMiles(state.userLoc.lat, state.userLoc.lng, bStop.lat, bStop.lng);
               if (userDist <= 0.08) {
-                const routeBuses = state.vehicles.filter(v => v.routeId === opt.routeId);
-                for (const b of routeBuses) {
+                // ONLY auto-board a bus that is actually traveling in your trip's direction (never a wrong-way bus!)
+                const matchingBuses = state.vehicles.filter(v => v.routeId === opt.routeId && getVehicleDirIdx(v) === opt.dirIdx);
+                for (const b of matchingBuses) {
                   const pos = getVehicleLatLng(b);
                   const busDist = haversineMiles(pos[0], pos[1], bStop.lat, bStop.lng);
                   if (busDist <= 0.025) {
@@ -3105,7 +3490,8 @@
         // 3. Smooth 60fps On-Bus movement (realistic ~30s/stop at 1x, locked together with bus marker!)
         const ride = state.busRide;
         if (ride.active && ride.stopIds.length >= 2) {
-          ride.segmentProgress += 0.032 * simDt;
+          // 1 stop segment = 1.8 simulated minutes (108 sim seconds), matching the route ETA accurately!
+          ride.segmentProgress += simDt / 108;
           if (ride.segmentProgress >= 1) {
             ride.segmentProgress = 0;
             ride.currentStopIdx += 1;
@@ -3147,6 +3533,32 @@
                 barEl.style.width = pct + '%';
               }
             }
+          }
+        }
+
+        // 3b. Smooth 60fps Final Walk movement along map (synced to real walk minutes & demo clock!)
+        const wa = state.walkAnim;
+        if (wa.active && wa.path.length >= 2) {
+          const totalSec = Math.max(30, wa.totalMin * 60);
+          wa.progress = Math.min(1, wa.progress + simDt / totalSec);
+          const pos = interpolatePath(wa.path, wa.progress, false);
+          state.userLoc = { ...state.userLoc, lat: pos[0], lng: pos[1] };
+          if (userMarker) userMarker.setLatLng(pos);
+          const wBar = document.getElementById('live-walk-bar');
+          if (wBar) wBar.style.width = Math.round(wa.progress * 100) + '%';
+          const wEta = document.getElementById('live-walk-eta');
+          if (wEta) wEta.textContent = Math.max(1, Math.ceil((1 - wa.progress) * wa.totalMin)) + ' min left';
+          if (wa.progress >= 1) {
+            wa.active = false;
+            const destObj = state.trip.destination;
+            state.busRide.completed = false;
+            if (destObj) {
+              state.userLoc = { ...state.userLoc, lat: destObj.lat, lng: destObj.lng, name: destObj.name };
+              renderUserLocationMarker();
+            }
+            state.trip.activeStepIdx = (state.trip.options[state.trip.selectedOptionIdx]?.steps.length || 1) - 1;
+            showToast(`Arrived at ${wa.destName} at ${formatClockTime(state.simMinutesOfDay)}!`);
+            renderCurrentView(false);
           }
         }
 
@@ -3197,15 +3609,27 @@
           if (prevDelay === 0 && roll < 0.35) {
             v.delayMin = 1 + Math.floor(Math.random() * 5);
             v.delayStatus = 'delayed';
-            if (state.view === 'directions' || state.view === 'stop-detail' || state.view === 'line-detail') {
-              showToast(`${ROUTES[v.routeId].shortName} Bus #${v.busNum} delayed +${v.delayMin} min (traffic)`);
+            const isRelevantBus = () => {
+              if (state.view === 'directions') return v.id === getTargetNavBusId();
+              if (state.view === 'line-detail') return v.routeId === state.selectedLineId;
+              if (state.view === 'stop-detail') {
+                const st = getStopById(state.selectedStopId);
+                return st && st.lines.includes(v.routeId);
+              }
+              return false;
+            };
+            if (isRelevantBus()) {
+              showToast(`Your ${ROUTES[v.routeId].shortName} Bus #${v.busNum} is delayed +${v.delayMin} min (traffic)`);
             }
           } else if (prevDelay > 0 && roll < 0.62) {
             const recover = 1 + Math.floor(Math.random() * 2);
             v.delayMin = Math.max(0, prevDelay - recover);
             v.delayStatus = v.delayMin === 0 ? 'ontime' : 'recovering';
-            if (v.delayMin === 0 && (state.view === 'directions' || state.view === 'stop-detail')) {
-              showToast(`${ROUTES[v.routeId].shortName} Bus #${v.busNum} is back on time!`);
+            const isRelevantRecover = (state.view === 'directions' && v.id === getTargetNavBusId()) ||
+              (state.view === 'line-detail' && v.routeId === state.selectedLineId) ||
+              (state.view === 'stop-detail' && (getStopById(state.selectedStopId)?.lines || []).includes(v.routeId));
+            if (v.delayMin === 0 && isRelevantRecover) {
+              showToast(`Your ${ROUTES[v.routeId].shortName} Bus #${v.busNum} is back on time!`);
             }
           } else if (prevDelay > 0 && prevDelay < 5 && roll > 0.82) {
             v.delayMin = Math.min(5, prevDelay + 1);
