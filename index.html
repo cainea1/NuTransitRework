@@ -2073,7 +2073,7 @@
 
         return `
           <div class="ui-sheet-pad">
-            ${activeBanner}
+            ${activeBanner || uiSafeRideBanner('Need a SafeRide?', 'Book a ride right here in NU Transit', 'Request a SafeRide', 'open-saferide-home')}
 
             <div>
               ${uiSection('Starred stops')}
@@ -2090,8 +2090,6 @@
                   <div class="ui-card ui-sub">Open a route and tap ${uiStar(false, 'w-3.5 h-3.5 inline -mt-0.5')} to keep it here.</div>`}
               </div>
             </div>
-
-            ${uiSafeRideBanner('Need a SafeRide?', 'Book a ride right here in NU Transit', 'Request a SafeRide', 'open-saferide-home')}
 
             ${otherNearby.length ? `
               <div>
